@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harshe · Speech playground</title>
+<style>
+@font-face{font-family:Harshe;src:url(/font.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#192f30;font:16px/1.5 system-ui,sans-serif}
+main{max-width:940px;margin:auto;padding:26px 20px 48px}
+header,.row,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:24px}
+h1{font:normal 38px Georgia;margin:0;letter-spacing:-1px}
+h1 span{font:40px Harshe;color:#a8371b;margin-right:12px}
+small,footer,#status{color:#495f60;font-size:14px}
+section{background:white;border:1px solid #d4dad4;border-radius:16px;padding:20px;margin:14px 0}
+button,select,a{font:inherit;font-size:14px;color:inherit;cursor:pointer;border:1px solid #c7d0cd;background:white;border-radius:9px;min-height:44px;padding:10px 14px}
+button:hover,a:hover{background:#eef4ed;border-color:#50776b}
+:focus-visible{outline:3px solid #dd6737;outline-offset:2px}
+.bar{justify-content:space-between}
+textarea{display:block;width:100%;resize:vertical;border:0;font:46px/1.55 Harshe,system-ui;color:#163f39;padding:10px 0}
+#reading{font:24px Georgia;overflow-wrap:anywhere;min-height:32px}
+#status{margin:8px 0 16px}
+#play{background:#164d42;color:white;border:0;font-weight:600;min-width:120px}
+#play:hover{background:#206453}
+audio{flex:1;min-width:180px;height:44px}
+.keys{display:grid;grid-template-columns:repeat(11,1fr);gap:7px;margin:12px 0}
+.keys button{padding:3px;font-size:13px}
+.keys span{display:block;font:30px/1.3 Harshe}
+#vowels button{background:#f8f1df}
+.accent{color:#963014;font-weight:600}
+details{margin-top:18px}
+summary{cursor:pointer}
+footer{margin-top:24px}
+footer a{border:none;background:none;padding:0}
+@media(max-width:720px){.keys{grid-template-columns:repeat(6,1fr)}main{padding:16px 10px}section{padding:12px}textarea{font-size:34px}audio{order:4;flex-basis:100%}button{padding:8px}}
+</style>
+<main>
+<header><h1><span aria-hidden="true">&#xea0a;</span>Harshe</h1><small>Hausa speech playground · Local voice</small></header>
+<div class="row" id="examples"><strong>Try</strong></div>
+<section>
+<div class="bar"><label for="text"><strong>Write in Harshe</strong></label>
+<div class="row"><button id="clear">Clear</button><button id="copy">Copy text</button></div></div>
+<textarea id="text" rows="2" spellcheck="false" autocapitalize="off" autocorrect="off" maxlength="240" aria-describedby="help" lang="ha"></textarea>
+<div id="reading" lang="ha"></div>
+<div role="status" id="status"></div>
+<div class="row">
+<button id="play">▶ Play</button>
+<select aria-label="Speech speed" id="speed">
+<option value=".7">0.7×</option><option value=".85">0.85×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option>
+</select>
+<audio controls aria-label="Hausa playback"></audio>
+<a id="save" hidden download="harshe.wav">Save WAV</a>
+</div>
+</section>
+<section>
+<div class="bar"><strong>Keyboard</strong><small id="help">Shift for long vowels · Add tone after a vowel · ⌘/Ctrl + Enter to play</small></div>
+<div class="keys" id="vowels"></div>
+<div class="row" id="tones"></div>
+<div class="keys" id="cons"></div>
+<div class="row" id="edit"></div>
+<details><summary>Typing guide & voice limits</summary>
+<p>Use the letter keys or tap a glyph. Hover for shortcuts. Shift+B, D and K give ɓ, ɗ and ƙ. Shift+R gives the trill. Alt+/ is high, Alt+− low, Alt+\ falling. Backspace removes tone first. Paste Harshe or marked Boko, e.g. <b>bàabá</b>. A single vowel is short. For ai and au mark only the a.</p>
+<p>The voice uses predicted pitch for unmarked vowels. Tone and length are experimental. The two r sounds share one voice input, p uses f, and glottal sounds use apostrophes. Listen critically before using the audio for teaching.</p></details>
+</section>
+<footer>Voice: <a href="https://huggingface.co/facebook/mms-tts-hau">Meta MMS Hausa</a> · CC BY-NC 4.0 · Noncommercial use only. Examples adapted from Wiktionary via Kaikki (CC BY-SA 4.0).</footer>
+</main>
+<script src="/harshe.js"></script>
+<script src="/play.js"></script>
+</html>

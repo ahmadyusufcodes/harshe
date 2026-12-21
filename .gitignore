@@ -1,0 +1,7 @@
+.venv/
+.voice/
+.opencode/
+dist/model.safetensors
+__pycache__/
+.pytest_cache/
+*.pyc

@@ -1,0 +1,810 @@
+[
+ {
+  "n": 1,
+  "boko": "ruwa",
+  "tone": "ruwā",
+  "gloss": "water",
+  "ipa": "/ɽú.wáː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 2,
+  "boko": "gida",
+  "tone": "gidā",
+  "gloss": "house, compound",
+  "ipa": "/ɡí.dáː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 3,
+  "boko": "mutum",
+  "tone": "mùtûm",
+  "gloss": "person, man",
+  "ipa": "/mù.tûm/",
+  "harshe": "̀̂"
+ },
+ {
+  "n": 4,
+  "boko": "doki",
+  "tone": "dōkī̀",
+  "gloss": "horse",
+  "ipa": "/dóː.kìː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 5,
+  "boko": "kare",
+  "tone": "kàrē",
+  "gloss": "dog",
+  "ipa": "/kà.ɽéː/",
+  "harshe": "̀́"
+ },
+ {
+  "n": 6,
+  "boko": "mace",
+  "tone": "màcḕ",
+  "gloss": "woman",
+  "ipa": "/mà.t͡ʃèː/",
+  "harshe": "̀̀"
+ },
+ {
+  "n": 7,
+  "boko": "yaro",
+  "tone": "yārṑ",
+  "gloss": "boy, child",
+  "ipa": "/jáː.ɽòː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 8,
+  "boko": "yarinya",
+  "tone": "yārinyā̀",
+  "gloss": "girl",
+  "ipa": "/jáː.ɽín.jàː/",
+  "harshe": "́́̀"
+ },
+ {
+  "n": 9,
+  "boko": "wuta",
+  "tone": "wutā",
+  "gloss": "fire",
+  "ipa": "/wú.táː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 10,
+  "boko": "iska",
+  "tone": "iskā̀",
+  "gloss": "air, wind",
+  "ipa": "/ʔís.kàː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 11,
+  "boko": "rana",
+  "tone": "rānā",
+  "gloss": "sun, day",
+  "ipa": "/ɽáː.náː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 12,
+  "boko": "wata",
+  "tone": "watā̀",
+  "gloss": "moon, month",
+  "ipa": "/wá.tàː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 13,
+  "boko": "kasuwa",
+  "tone": "kā̀suwā",
+  "gloss": "market",
+  "ipa": "/kàː.sú.wáː/",
+  "harshe": "̀́́"
+ },
+ {
+  "n": 14,
+  "boko": "hanya",
+  "tone": "hanyā̀",
+  "gloss": "road",
+  "ipa": "/hán.jàː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 15,
+  "boko": "ƙasa",
+  "tone": "ƙasā",
+  "gloss": "earth, country",
+  "ipa": "/kʼá.sáː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 16,
+  "boko": "bango",
+  "tone": "bangō",
+  "gloss": "wall",
+  "ipa": "/bán.ɡóː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 17,
+  "boko": "taga",
+  "tone": "tāgā̀",
+  "gloss": "window",
+  "ipa": "/táː.ɡàː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 18,
+  "boko": "tebur",
+  "tone": "tēbùr̃",
+  "gloss": "table",
+  "ipa": "/téː.bùr/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 19,
+  "boko": "kujera",
+  "tone": "kujḕrā",
+  "gloss": "chair",
+  "ipa": "/kú.(d)ʒèː.ɽáː/",
+  "harshe": "́̀́"
+ },
+ {
+  "n": 20,
+  "boko": "littafi",
+  "tone": "littāfī̀",
+  "gloss": "book",
+  "ipa": "/lít.táː.fìː/",
+  "harshe": "́́̀"
+ },
+ {
+  "n": 21,
+  "boko": "takarda",
+  "tone": "takàr̃dā",
+  "gloss": "paper",
+  "ipa": "/tá.kàr.dáː/",
+  "harshe": "́̀́"
+ },
+ {
+  "n": 22,
+  "boko": "kalma",
+  "tone": "kalmā̀",
+  "gloss": "word",
+  "ipa": "/kál.màː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 23,
+  "boko": "jiki",
+  "tone": "jìkī",
+  "gloss": "body",
+  "ipa": "/(d)ʒì.kíː/",
+  "harshe": "̀́"
+ },
+ {
+  "n": 24,
+  "boko": "kai",
+  "tone": "kâi",
+  "gloss": "head",
+  "ipa": "/kâi/",
+  "harshe": "̂"
+ },
+ {
+  "n": 25,
+  "boko": "hannu",
+  "tone": "hannū",
+  "gloss": "hand",
+  "ipa": "/hán.núː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 26,
+  "boko": "ƙafa",
+  "tone": "ƙafā̀",
+  "gloss": "foot, leg",
+  "ipa": "/kʼá.fàː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 27,
+  "boko": "ido",
+  "tone": "idṑ",
+  "gloss": "eye",
+  "ipa": "/ʔí.dòː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 28,
+  "boko": "kunne",
+  "tone": "kûnnē",
+  "gloss": "ear",
+  "ipa": "/kûn.néː/",
+  "harshe": "̂́"
+ },
+ {
+  "n": 29,
+  "boko": "hanci",
+  "tone": "hancī̀",
+  "gloss": "nose",
+  "ipa": "/hán.t͡ʃìː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 30,
+  "boko": "baki",
+  "tone": "bā̀kī",
+  "gloss": "mouth",
+  "ipa": "/bàː.kíː/",
+  "harshe": "̀́"
+ },
+ {
+  "n": 31,
+  "boko": "haƙori",
+  "tone": "haƙōrī",
+  "gloss": "tooth",
+  "ipa": "/há.kʼóː.ɽíː/",
+  "harshe": "́́́"
+ },
+ {
+  "n": 32,
+  "boko": "gemu",
+  "tone": "gēmū̀",
+  "gloss": "beard",
+  "ipa": "/ɡéː.mùː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 33,
+  "boko": "jini",
+  "tone": "jinī",
+  "gloss": "blood",
+  "ipa": "/(d)ʒí.níː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 34,
+  "boko": "nama",
+  "tone": "nāmā̀",
+  "gloss": "meat",
+  "ipa": "/náː.màː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 35,
+  "boko": "kifi",
+  "tone": "kīfī",
+  "gloss": "fish",
+  "ipa": "/kíː.fíː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 36,
+  "boko": "shinkafa",
+  "tone": "shìnkāfā",
+  "gloss": "rice",
+  "ipa": "/ʃìn.káː.fáː/",
+  "harshe": "̀́́"
+ },
+ {
+  "n": 37,
+  "boko": "gari",
+  "tone": "gàrī",
+  "gloss": "town; flour",
+  "ipa": "/ɡà.ɽíː/",
+  "harshe": "̀́"
+ },
+ {
+  "n": 38,
+  "boko": "kofi",
+  "tone": "kōfī̀",
+  "gloss": "cup",
+  "ipa": "/kóː.fìː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 39,
+  "boko": "uba",
+  "tone": "ùbā",
+  "gloss": "father",
+  "ipa": "/ʔù.báː/",
+  "harshe": "̀́"
+ },
+ {
+  "n": 40,
+  "boko": "uwa",
+  "tone": "uwā",
+  "gloss": "mother",
+  "ipa": "/ʔú.wáː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 41,
+  "boko": "ɗa",
+  "tone": "ɗā",
+  "gloss": "son",
+  "ipa": "/ɗáː/",
+  "harshe": "́"
+ },
+ {
+  "n": 42,
+  "boko": "'ya",
+  "tone": "'yā",
+  "gloss": "daughter",
+  "ipa": "/j̰áː/",
+  "harshe": "́"
+ },
+ {
+  "n": 43,
+  "boko": "aboki",
+  "tone": "àbōkī",
+  "gloss": "friend",
+  "ipa": "/ʔà.bóː.kíː/",
+  "harshe": "̀́́"
+ },
+ {
+  "n": 44,
+  "boko": "malam",
+  "tone": "mālàm",
+  "gloss": "teacher, Mr.",
+  "ipa": "/máː.làm/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 45,
+  "boko": "sarki",
+  "tone": "sarkī",
+  "gloss": "emir, king",
+  "ipa": "/sáɽ.kíː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 46,
+  "boko": "talaka",
+  "tone": "talàkà",
+  "gloss": "commoner",
+  "ipa": "/tá.là.kà/",
+  "harshe": "́̀̀"
+ },
+ {
+  "n": 47,
+  "boko": "baƙi",
+  "tone": "baƙī",
+  "gloss": "black",
+  "ipa": "/bá.kʼíː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 48,
+  "boko": "fari",
+  "tone": "farī",
+  "gloss": "white",
+  "ipa": "/fá.ɽíː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 49,
+  "boko": "gona",
+  "tone": "gōnā",
+  "gloss": "farm",
+  "ipa": "/ɡóː.náː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 50,
+  "boko": "itace",
+  "tone": "itā̀cē",
+  "gloss": "tree",
+  "ipa": "/ʔí.tàː.t͡ʃéː/",
+  "harshe": "́̀́"
+ },
+ {
+  "n": 51,
+  "boko": "ciyawa",
+  "tone": "cìyāwā̀",
+  "gloss": "grass",
+  "ipa": "/t͡ʃì.jáː.wàː/",
+  "harshe": "̀́̀"
+ },
+ {
+  "n": 52,
+  "boko": "dutse",
+  "tone": "dūtsḕ",
+  "gloss": "stone",
+  "ipa": "/dúː.(t)sʼèː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 53,
+  "boko": "rami",
+  "tone": "rāmī̀",
+  "gloss": "hole",
+  "ipa": "/ɽáː.mìː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 54,
+  "boko": "kogi",
+  "tone": "kṑgī",
+  "gloss": "river",
+  "ipa": "/kòː.ɡíː/",
+  "harshe": "̀́"
+ },
+ {
+  "n": 55,
+  "boko": "teku",
+  "tone": "tḕku",
+  "gloss": "sea",
+  "ipa": "/tèː.kú/",
+  "harshe": "̀́"
+ },
+ {
+  "n": 56,
+  "boko": "sama",
+  "tone": "samà",
+  "gloss": "sky",
+  "ipa": "/sá.mà/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 57,
+  "boko": "toka",
+  "tone": "tṑkā",
+  "gloss": "ashes",
+  "ipa": "/tòː.káː/",
+  "harshe": "̀́"
+ },
+ {
+  "n": 58,
+  "boko": "zafi",
+  "tone": "zāfī",
+  "gloss": "heat",
+  "ipa": "/záː.fíː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 59,
+  "boko": "girma",
+  "tone": "girmā",
+  "gloss": "size",
+  "ipa": "/ɡíɽ.máː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 60,
+  "boko": "babba",
+  "tone": "bàbba",
+  "gloss": "big",
+  "ipa": "/bàb.bá/",
+  "harshe": "̀́"
+ },
+ {
+  "n": 61,
+  "boko": "sabo",
+  "tone": "sābō",
+  "gloss": "new",
+  "ipa": "/sáː.bóː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 62,
+  "boko": "tsoho",
+  "tone": "tsōhō",
+  "gloss": "old",
+  "ipa": "/(t)sʼóː.hóː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 63,
+  "boko": "ja",
+  "tone": "jā",
+  "gloss": "red",
+  "ipa": "/(d)ʒáː/",
+  "harshe": "́"
+ },
+ {
+  "n": 64,
+  "boko": "kore",
+  "tone": "kōr̃ḕ",
+  "gloss": "green",
+  "ipa": "/kóː.rèː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 65,
+  "boko": "rawaya",
+  "tone": "rā̀wayā̀",
+  "gloss": "yellow",
+  "ipa": "/ɽàː.wá.jàː/",
+  "harshe": "̀́̀"
+ },
+ {
+  "n": 66,
+  "boko": "mai",
+  "tone": "mâi",
+  "gloss": "oil",
+  "ipa": "/mâi/",
+  "harshe": "̂"
+ },
+ {
+  "n": 67,
+  "boko": "ayaba",
+  "tone": "àyàbà",
+  "gloss": "banana",
+  "ipa": "/ʔà.jà.bà/",
+  "harshe": "̀̀̀"
+ },
+ {
+  "n": 68,
+  "boko": "dankali",
+  "tone": "dànkalī̀",
+  "gloss": "potato",
+  "ipa": "/dàn.ká.lìː/",
+  "harshe": "̀́̀"
+ },
+ {
+  "n": 69,
+  "boko": "albasa",
+  "tone": "àlbasā̀",
+  "gloss": "onion",
+  "ipa": "/ʔàl.bá.sàː/",
+  "harshe": "̀́̀"
+ },
+ {
+  "n": 70,
+  "boko": "tafarnuwa",
+  "tone": "tàfar̃nuwā",
+  "gloss": "garlic",
+  "ipa": "/tà.fár.nú.wáː/",
+  "harshe": "̀́́́"
+ },
+ {
+  "n": 71,
+  "boko": "zuciya",
+  "tone": "zūcìyā",
+  "gloss": "heart",
+  "ipa": "/zúː.t͡ʃì.jáː/",
+  "harshe": "́̀́"
+ },
+ {
+  "n": 72,
+  "boko": "magana",
+  "tone": "màganā̀",
+  "gloss": "speech",
+  "ipa": "/mà.ɡá.nàː/",
+  "harshe": "̀́̀"
+ },
+ {
+  "n": 73,
+  "boko": "lafiya",
+  "tone": "lāfiyā̀",
+  "gloss": "health",
+  "ipa": "/láː.fí.jàː/",
+  "harshe": "́́̀"
+ },
+ {
+  "n": 74,
+  "boko": "gaskiya",
+  "tone": "gaskiyā",
+  "gloss": "truth",
+  "ipa": "/ɡás.kí.jáː/",
+  "harshe": "́́́"
+ },
+ {
+  "n": 75,
+  "boko": "ilimi",
+  "tone": "ilìmī",
+  "gloss": "knowledge",
+  "ipa": "/ʔí.lì.míː/",
+  "harshe": "́̀́"
+ },
+ {
+  "n": 76,
+  "boko": "makaranta",
+  "tone": "makar̃antā",
+  "gloss": "school",
+  "ipa": "/má.ká.rán.táː/",
+  "harshe": "́́́́"
+ },
+ {
+  "n": 77,
+  "boko": "riga",
+  "tone": "rī̀gā",
+  "gloss": "robe",
+  "ipa": "/ɽìː.ɡáː/",
+  "harshe": "̀́"
+ },
+ {
+  "n": 78,
+  "boko": "wando",
+  "tone": "wàndō",
+  "gloss": "trousers",
+  "ipa": "/wàn.dóː/",
+  "harshe": "̀́"
+ },
+ {
+  "n": 79,
+  "boko": "hula",
+  "tone": "hū̀lā",
+  "gloss": "cap",
+  "ipa": "/hùː.láː/",
+  "harshe": "̀́"
+ },
+ {
+  "n": 80,
+  "boko": "takalmi",
+  "tone": "tā̀kàlmī",
+  "gloss": "sandal",
+  "ipa": "/tàː.kàl.míː/",
+  "harshe": "̀̀́"
+ },
+ {
+  "n": 81,
+  "boko": "tsuntsu",
+  "tone": "tsuntsū",
+  "gloss": "bird",
+  "ipa": "/(t)sʼún.(t)sʼúː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 82,
+  "boko": "zomo",
+  "tone": "zōmō",
+  "gloss": "hare",
+  "ipa": "/zóː.móː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 83,
+  "boko": "ƙwai",
+  "tone": "ƙwai",
+  "gloss": "egg",
+  "ipa": "/kʷʼái/",
+  "harshe": "́"
+ },
+ {
+  "n": 84,
+  "boko": "ɗaya",
+  "tone": "ɗaya",
+  "gloss": "one",
+  "ipa": "/ɗá.já/",
+  "harshe": "́́"
+ },
+ {
+  "n": 85,
+  "boko": "kusa",
+  "tone": "kusa",
+  "gloss": "near",
+  "ipa": "/kú.sá/",
+  "harshe": "́́"
+ },
+ {
+  "n": 86,
+  "boko": "daga",
+  "tone": "dagā",
+  "gloss": "from; bangle-charm",
+  "ipa": "/dá.ɡáː/",
+  "harshe": "́́"
+ },
+ {
+  "n": 87,
+  "boko": "wannan",
+  "tone": "wannàn",
+  "gloss": "this",
+  "ipa": "/wán.nàn/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 88,
+  "boko": "amma",
+  "tone": "àmmā",
+  "gloss": "but",
+  "ipa": "/ʔàm.máː/",
+  "harshe": "̀́"
+ },
+ {
+  "n": 89,
+  "boko": "su",
+  "tone": "sū̀",
+  "gloss": "they",
+  "ipa": "/sùː/",
+  "harshe": "̀"
+ },
+ {
+  "n": 90,
+  "boko": "mu",
+  "tone": "mū",
+  "gloss": "we",
+  "ipa": "/múː/",
+  "harshe": "́"
+ },
+ {
+  "n": 91,
+  "boko": "shi",
+  "tone": "shi",
+  "gloss": "he",
+  "ipa": "/ʃí/",
+  "harshe": "́"
+ },
+ {
+  "n": 92,
+  "boko": "ita",
+  "tone": "ita",
+  "gloss": "she",
+  "ipa": "/ʔí.tá/",
+  "harshe": "́́"
+ },
+ {
+  "n": 93,
+  "boko": "ni",
+  "tone": "nī",
+  "gloss": "I",
+  "ipa": "/níː/",
+  "harshe": "́"
+ },
+ {
+  "n": 94,
+  "boko": "kullum",
+  "tone": "kullum",
+  "gloss": "always",
+  "ipa": "/kúl.lúm/",
+  "harshe": "́́"
+ },
+ {
+  "n": 95,
+  "boko": "sana'a",
+  "tone": "sàna'ā̀",
+  "gloss": "craft, trade",
+  "ipa": "/sà.ná.ʔàː/",
+  "harshe": "̀́̀"
+ },
+ {
+  "n": 96,
+  "boko": "mutunci",
+  "tone": "mutuncī̀",
+  "gloss": "dignity",
+  "ipa": "/mú.tún.t͡ʃìː/",
+  "harshe": "́́̀"
+ },
+ {
+  "n": 97,
+  "boko": "sa'a",
+  "tone": "sā'ā̀",
+  "gloss": "hour; luck",
+  "ipa": "/sáː.ʔàː/",
+  "harshe": "́̀"
+ },
+ {
+  "n": 98,
+  "boko": "jama'a",
+  "tone": "jàma'à",
+  "gloss": "public, community",
+  "ipa": "/(d)ʒà.má.ʔà/",
+  "harshe": "̀́̀"
+ },
+ {
+  "n": 99,
+  "boko": "abu",
+  "tone": "àbù",
+  "gloss": "thing",
+  "ipa": "/ʔà.bù/",
+  "harshe": "̀̀"
+ },
+ {
+  "n": 100,
+  "boko": "ƴa",
+  "tone": "ƴā",
+  "gloss": "daughter (Niger spelling)",
+  "ipa": "/j̰áː/",
+  "harshe": "́"
+ },
+ {
+  "n": 101,
+  "boko": "'ya'ya",
+  "tone": "'yā'yā",
+  "gloss": "children, offspring",
+  "ipa": "/j̰áː.j̰áː/",
+  "harshe": "́́"
+ }
+]

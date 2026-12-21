@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ha">
+<head>
+<meta charset="utf-8">
+<title>Harshe — Hausa in its own alphabet</title>
+<style>
+  @font-face { font-family: "Harshe"; src: url("../dist/Harshe-Regular.ttf") format("truetype"); }
+  :root { --ink:#16161a; --paper:#fbfaf6; --accent:#1b4a8a; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+         font-family: ui-sans-serif, system-ui, sans-serif; }
+  header { padding:48px 24px 8px; max-width:900px; margin:auto; }
+  h1 { font-size:28px; margin:0 0 6px; letter-spacing:.01em; }
+  h1 .h { font-family:"Harshe"; margin-right:10px; }
+  p.lead { margin:0; color:#555; }
+  main { max-width:900px; margin:auto; padding:16px 24px 64px; }
+  textarea { width:100%; box-sizing:border-box; min-height:64px; padding:12px 14px;
+             font-size:20px; border:1px solid #d8d4c8; border-radius:10px;
+             background:#fff; resize:vertical; }
+  label { display:block; font-size:13px; text-transform:uppercase;
+          letter-spacing:.08em; color:#777; margin:22px 0 6px; }
+  .out { font-family:"Harshe"; font-size:44px; line-height:1.5; padding:18px 14px;
+         background:#fff; border:1px solid #e6e2d6; border-radius:10px;
+         min-height:70px; word-break:break-word; }
+  .out.small { font-size:30px; }
+  .examples button { margin:0 8px 8px 0; padding:7px 12px; border-radius:999px;
+                     border:1px solid #cfcabc; background:#fff; cursor:pointer;
+                     font-size:14px; }
+  .examples button:hover { border-color:var(--accent); color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr));
+          gap:10px; margin-top:6px; }
+  .cell { background:#fff; border:1px solid #e6e2d6; border-radius:8px;
+          padding:8px 4px 6px; text-align:center; }
+  .cell .g { font-family:"Harshe"; font-size:30px; line-height:1.1; }
+  .cell .n { font-size:11px; color:#888; }
+  .tone { font-family:"Harshe"; font-size:34px; letter-spacing:.05em; }
+  footer { text-align:center; color:#999; font-size:12px; padding:0 0 40px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="h" id="title-h"></span>Harshe</h1>
+  <p class="lead">A fully phonemic alphabet for Hausa: every sound, every tone, every length.</p>
+</header>
+<main>
+  <label for="in">Type Hausa in Boko (tone marks and doubled vowels optional)</label>
+  <textarea id="in" spellcheck="false">Sannū, yāya kakḕ? Inā kwānā. Gaskiyā tā fī kwabō.</textarea>
+  <label>In Harshe</label>
+  <div class="out" id="out"></div>
+
+  <label>Examples</label>
+  <div class="examples" id="examples"></div>
+
+  <label>The alphabet</label>
+  <div class="grid" id="alphabet"></div>
+
+  <label>Tone marks (High, Low, Falling) on each vowel</label>
+  <div class="tone" id="tones"></div>
+</main>
+<footer>Harshe v0.1 · generated from tools/design.py · encoding: Private Use Area (see docs/SPEC.md)</footer>
+<script src="harshe.js"></script>
+<script>
+const $ = id=>document.getElementById(id);
+function update(){ $("out").textContent = toHarshe($("in").value); }
+$("in").addEventListener("input", update);
+const EXAMPLES = ["Sannū, yāya kakḕ?", "Gaskiyā tā fī kwabō.", "Ƙarƙashin bishiyā", "Dà gaskiyā, mù jē Kànò.", "Ɗan Adam", "Yā mace, yā mutûm?"];
+for(const ex of EXAMPLES){
+  const b=document.createElement("button"); b.textContent=ex;
+  b.onclick=()=>{ $("in").value=ex; update(); };
+  $("examples").appendChild(b);
+}
+// alphabet table
+const NAMES = {"ʔ":"glottal stop","b":"b","ɓ":"implosive b","c":"ch","d":"d","ɗ":"implosive d","f":"f","g":"g","gw":"labialized g","gy":"palatalized g","h":"h","j":"j","k":"k","kw":"labialized k","ky":"palatalized k","ƙ":"ejective k","ƙw":"lab. ejective k","ƙy":"pal. ejective k","l":"l","m":"m","n":"n","p":"p","r":"flap r","ɽ":"trill r","s":"s","sh":"sh","t":"t","ts":"ejective s","w":"w","y":"y","ʔy":"glottalized y","z":"z"};
+for(const c of HARSHE_CONS){
+  const d=document.createElement("div"); d.className="cell";
+  d.innerHTML=`<div class="g">${String.fromCodePoint(HARSHE_CP_C[c])}</div><div class="n">${c}</div>`;
+  $("alphabet").appendChild(d);
+}
+for(const v of HARSHE_SHORT){
+  for(const [kind,cp] of [["short",HARSHE_CP_S],["long",HARSHE_CP_L]]){
+    const d=document.createElement("div"); d.className="cell";
+    d.innerHTML=`<div class="g">${String.fromCodePoint(cp[v])}</div><div class="n">${v}${kind==="long"?" (long)":""}</div>`;
+    $("alphabet").appendChild(d);
+  }
+}
+$("tones").textContent = "a" + String.fromCodePoint(HARSHE_CP_S["a"],HARSHE_TONE.H) + "  a" + String.fromCodePoint(HARSHE_CP_S["a"],HARSHE_TONE.L) + "  a" + String.fromCodePoint(HARSHE_CP_S["a"],HARSHE_TONE.F) + "   " + "e" + String.fromCodePoint(HARSHE_CP_S["e"],HARSHE_TONE.H) + "  e" + String.fromCodePoint(HARSHE_CP_S["e"],HARSHE_TONE.L) + "  e" + String.fromCodePoint(HARSHE_CP_S["e"],HARSHE_TONE.F);
+$("title-h").textContent = String.fromCodePoint(HARSHE_CP_C["h"]);
+update();
+</script>
+</body>
+</html>
