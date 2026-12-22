@@ -55,9 +55,13 @@ def test_ipa_coverage():
         _, unk = ipa2harshe.ipa_to_harshe(ipa)
         for u in unk:
             unknown.setdefault(u, []).append((word, ipa))
-    # Known marginal gaps: superscript labialisation/palatalisation on loanwords
-    # (bʷ, tʃʷ, fʲ) - documented in docs/SPEC.md as outside the core alphabet.
-    assert set(unknown) <= {"ʷ", "ʲ"}, unknown
+    assert not unknown
+
+
+def test_ipa_lengths_affricates_and_spacing():
+    text, unknown = ipa2harshe.ipa_to_harshe("/(d)ʒáː (t)sʼà/")
+    assert not unknown
+    assert text == translit.to_harshe("jáa tsà")
 
 
 def test_every_letter_is_attested():

@@ -9,7 +9,24 @@ for (const [name, cp] of Object.entries({...HARSHE_CP_C, ...HARSHE_CP_S,
 const mark = /[\u0300-\u0302]/;
 const vowel = /[\uea40-\uea49]/;
 let url, revision = 0;
+const speakers=[];
+fetch("/state").then(r=>r.json()).then(state=>{
+  for (const t of state.takes){
+    const r=state.reviews[t.prompt];
+    if(r?.approved!==t.id||r.holdout||speakers.some(s=>s.speaker===t.speaker&&s.dialect===t.dialect))continue;
+    speakers.push({speaker:t.speaker,dialect:t.dialect});
+    $("voice").add(new Option(`${t.speaker} · ${t.dialect}`));
+  }
+});
+$("study").onclick=async()=>{
+  const response=await fetch("/action",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({op:"custom",text:text.value})});
+  if(!response.ok){$("status").textContent=await response.text();return;}
+  location.href="/lab#"+(await response.json()).id;
+};
+$("voice").onchange=update;
 function update(){
+  $("speed").disabled=$("voice").selectedIndex>0;
   revision++;
   audio.pause();
   audio.removeAttribute("src");
@@ -30,6 +47,7 @@ function update(){
   $("reading").textContent = reading.normalize("NFC");
   $("status").textContent = missing ? `${missing} unmarked · Voice will estimate pitch` :
     (reading ? "Single vowels are short. Double vowels are long." : "Tap a letter or paste Boko to begin.");
+  if($("speed").disabled)$("status").textContent="Your voice · Exact approved phrases or joined words, at recorded speed.";
 }
 function insert(s){
   let a=text.selectionStart, b=text.selectionEnd;
@@ -115,8 +133,9 @@ $("play").onclick=async()=>{
     if(!url){
       $("play").disabled=true;
       $("play").textContent="Preparing…";
-      const response=await fetch("/speak",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({text:text.value,speed:$("speed").value})});
+      const speaker=speakers[$("voice").selectedIndex-1];
+      const response=await fetch(speaker?"/recorded":"/speak",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({text:text.value,speed:$("speed").value,...speaker})});
       if(!response.ok) throw Error(await response.text());
       const blob=await response.blob();
       if(current!==revision)return;

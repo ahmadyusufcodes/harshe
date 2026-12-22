@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 from PIL import Image
@@ -37,7 +38,8 @@ def load_words():
 
 
 def stack(lines, out, size=56, gap=0):
-    imgs = [Image.open(render(ln, "/tmp/_line.png", size=size)) for ln in lines]
+    with tempfile.TemporaryDirectory() as tmp:
+        imgs = [Image.open(render(ln, str(Path(tmp)/"line.png"), size=size)).copy() for ln in lines]
     W = max(im.width for im in imgs)
     H = sum(im.height for im in imgs) + gap * (len(imgs) - 1)
     img = Image.new("RGB", (W, H), "white")

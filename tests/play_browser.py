@@ -1,4 +1,5 @@
 """Run against the local playground with Playwright and Chrome installed."""
+import os
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as p:
@@ -6,7 +7,7 @@ with sync_playwright() as p:
     page = browser.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto("http://127.0.0.1:8765")
+    page.goto(os.getenv("HARSHE_URL","http://127.0.0.1:8765"))
     page.wait_for_selector("#cons button")
     assert page.locator(".keys button").count() == 42
     for width in (375, 768, 1280):

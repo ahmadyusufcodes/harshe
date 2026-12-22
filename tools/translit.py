@@ -146,7 +146,7 @@ def from_harshe(text: str) -> str:
             tone = TONE_TO_MARK[inv_tone[ord(chars[i + 1])]]
         if cp in inv_cons:
             c = inv_cons[cp]
-            out.append("'y" if c == "ʔy" else ("'" if c == "ʔ" else c))
+            out.append({"ʔy": "ƴ", "ʔ": "ʼ", "ɽ": "r̃"}.get(c, c))
         elif cp in inv_short:
             out.append(inv_short[cp] + tone)
         elif cp in inv_long:

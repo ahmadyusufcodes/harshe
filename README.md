@@ -1,5 +1,70 @@
 # Harshe
 
+## Harshe Lab
+
+Run `make lab` after installing the speech dependencies below. Open
+[the studio](http://127.0.0.1:8766/lab) in Chrome and grant microphone access
+when recording. The [playground](http://127.0.0.1:8766/) shares its archive.
+`make play` also serves both pages on port 8765.
+
+### A first recording session
+
+1. Choose a speaker alias and dialect. Wear headphones and keep the microphone
+   in one position. Record in a quiet room. Use a new alias for each person.
+2. Work through **Starter**. Say each word naturally three times, stopping
+   after each take. Pause briefly at both ends. Review the waveform and sound.
+   The gold line estimates pitch. A blank pitch trace can be normal for
+   unvoiced sounds. F1/F2 are rough medians over voiced frames; interpret
+   them on isolated vowels only. Quiet and clipping warnings are heuristics.
+3. Compare **Play model** to your own pronunciation. Rate the model, flag
+   errors and add notes. Use **Needs correction** to revisit flags. A poor
+   model score can coexist with an excellent approved human take.
+4. Check the spelling, including tone, length, both r sounds and glottal stops.
+   In marked Boko type e.g. `bàabá` (father), `báabà` (paternal aunt), `báabáa`
+   (indigo). The two letters in a long vowel share a single tone on the first.
+   The IPA display is the original dictionary source. Changing the spelling
+   updates the Harshe label and clears previous approval.
+5. Select the cleanest matching take and approve it. Return to the playground,
+   select that speaker, and try the same spelling. Reload the playground after
+   new approvals. A whole phrase takes priority over joined words. Joined words
+   have pauses and lack natural connected speech. **Send to lab** lets you
+   record a complete phrase. Training a neural model is a separate future step.
+6. Try the listening test with your recordings. Reserve some new sentences for
+   testing before collecting a large training set. The score is exact spelling
+   agreement on the attempted prompts, not a general accuracy estimate.
+
+**Prompt sources:** 7 starter readings, 62 sound drills, 160 practice
+combinations, 13 sentence drafts and 2,271 dictionary prompts from 2,193
+records (2,224 IPA variants plus 47 records without phonemic IPA). The
+dictionary now preserves tone-marked long vowels. `fʲ`, `bʷ`, `t͡ʃʷ` are
+approximated by `fy`, `bw`, `cw`. Check dialect and meaning before approval.
+Skip unnatural syllables. Sentences and entries without IPA need manual
+tone and length annotation. Record isolated consonants as reference material;
+filter these out of sentence training by `source.kind`.
+
+**Storage:** `.harshe-lab/lab.sqlite3` contains private, unencrypted audio,
+notes, transcriptions and listening results. Back up the whole folder with
+the server stopped. Audio is mono PCM16 at the browser audio context rate
+(about 346 MB/hour at 48 kHz). Allow extra disk space for export. To remove
+a take, revoke its approval if needed, then select **Delete take**. Existing
+exports and backups remain separate. Never share recordings without consent.
+
+**Export approved** creates WAV files and `train.jsonl` / `test.jsonl`.
+Each row links audio, speaker, dialect, measured features, reviewed Harshe,
+marked Boko and source prompt. Identical Harshe strings stay together if
+one is reserved for testing. Unapproved takes, model output and private
+review notes are excluded. The export is a dataset, not a full backup.
+
+### Verification
+
+```sh
+.venv/bin/python -m pytest tests -q
+.voice/bin/python -m pytest tests/test_lab.py tests/test_voice.py -q
+# Browser tests require Playwright in .voice and Google Chrome.
+.voice/bin/python tests/lab_browser.py  # temporary archive, simulated microphone
+HARSHE_URL=http://127.0.0.1:8766 .voice/bin/python tests/play_browser.py
+```
+
 **A fully phonemic writing system for Hausa** — a new alphabet, a working TrueType
 font, transliteration tools, a browser demo and a speech playground.
 

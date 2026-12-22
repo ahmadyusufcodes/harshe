@@ -1,4 +1,4 @@
-.PHONY: font test figures keyboard demo all play
+.PHONY: font test figures keyboard demo all play lab
 
 PY = .venv/bin/python
 
@@ -25,3 +25,6 @@ all: font test figures keyboard
 
 play:
 	.voice/bin/python tools/playground.py
+
+lab:
+	.voice/bin/python tools/playground.py 8766

@@ -5,3 +5,4 @@ dist/model.safetensors
 __pycache__/
 .pytest_cache/
 *.pyc
+.harshe-lab/

@@ -37,32 +37,27 @@ TONE = {"\u0300": "L", "\u0301": "H", "\u0302": "F"}
 def ipa_to_harshe(ipa: str) -> tuple[str, list[str]]:
     """Return (harshe_text, unknown_segments)."""
     s = unicodedata.normalize("NFD", ipa.strip().strip("/[]"))
+    s = s.replace("(d)ʒ", "dʒ").replace("(t)sʼ", "sʼ")
+    s = s.replace("fʲ", "fj").replace("bʷ", "bw").replace("t͡ʃʷ", "t͡ʃw")
     out: list[str] = []
     unknown: list[str] = []
     i = 0
-    pending_tone = None
     while i < len(s):
         ch = s[i]
-        if ch in TONE:
-            pending_tone = TONE[ch]
-            if out:
-                out.append(chr(CP_TONE[pending_tone]))
-                pending_tone = None
-            i += 1
-            continue
-        if ch == "ː":
-            # lengthen the previous vowel
-            if out and out[-1] in [chr(c) for c in CP_SHORT.values()]:
-                prev = out.pop()
-                short = {v: k for k, v in CP_SHORT.items()}[ord(prev)]
-                out.append(chr(CP_LONG[short]))
-            i += 1
-            continue
         if ch in SHORT_VOWELS:
-            out.append(chr(CP_SHORT[ch]))
+            i += 1
+            start = i
+            while i < len(s) and (s[i] in TONE or s[i] == "ː"):
+                i += 1
+            marks = s[start:i]
+            out.append(chr((CP_LONG if "ː" in marks else CP_SHORT)[ch]))
+            out.extend(m for m in marks if m in TONE)
+            continue
+        if ch in " -":
+            out.append(ch)
             i += 1
             continue
-        if ch in ".-() ":
+        if ch in ".()":
             i += 1
             continue
         for ln in (3, 2, 1):

@@ -36,7 +36,7 @@ footer a{border:none;background:none;padding:0}
 @media(max-width:720px){.keys{grid-template-columns:repeat(6,1fr)}main{padding:16px 10px}section{padding:12px}textarea{font-size:34px}audio{order:4;flex-basis:100%}button{padding:8px}}
 </style>
 <main>
-<header><h1><span aria-hidden="true">&#xea0a;</span>Harshe</h1><small>Hausa speech playground · Local voice</small></header>
+<header><h1><span aria-hidden="true">&#xea0a;</span>Harshe</h1><a href="/lab">Recording lab →</a></header>
 <div class="row" id="examples"><strong>Try</strong></div>
 <section>
 <div class="bar"><label for="text"><strong>Write in Harshe</strong></label>
@@ -46,6 +46,8 @@ footer a{border:none;background:none;padding:0}
 <div role="status" id="status"></div>
 <div class="row">
 <button id="play">▶ Play</button>
+<button id="study">Send to lab</button>
+<select id="voice" aria-label="Voice"><option>Model</option></select>
 <select aria-label="Speech speed" id="speed">
 <option value=".7">0.7×</option><option value=".85">0.85×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option>
 </select>
