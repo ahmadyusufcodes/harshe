@@ -125,7 +125,40 @@ python3 -m venv .venv
 # IPA -> Harshe, or check coverage against the lexicon
 .venv/bin/python tools/ipa2harshe.py "/ɡás.kí.jáː/"
 .venv/bin/python tools/ipa2harshe.py --check data/kaikki-hausa.jsonl
+
+# retranscribe untoned Boko text at scale (for TTS training corpora)
+.venv/bin/python tools/boko2harshe.py "Sannu da zuwa Birnin Sokoto."
+.venv/bin/python tools/boko2harshe.py --file metadata.csv --out metadata.harshe.tsv
+.venv/bin/python tools/boko2harshe.py --stats metadata.csv
+
+# rebuild the Kaikki+overrides lexicon used by boko2harshe
+.venv/bin/python tools/lexicon.py --build
+.venv/bin/python tools/lexicon.py --lookup ruwa ina sannu
 ```
+
+## Boko to Harshe at corpus scale
+
+Standard Boko spellings like `sannu`, `daga` and `ruwa` are ambiguous: tone
+and vowel length are not written, so one spelling can correspond to several
+words. For TTS training this ambiguity degrades pronunciation. The pair of
+tools below retranscribes a Boko corpus into Harshe so each word carries its
+pronunciation unambiguously.
+
+- `tools/lexicon.py` builds a canonical Boko → Harshe lexicon from the
+  Kaikki dump plus a hand-curated overrides file (`data/overrides-ha.json`)
+  for high-frequency function words Kaikki does not cover. The build output
+  (`data/lexicon-ha.json`) holds every candidate per base form, so
+  homographs like `sànnú` "hello" vs `sánnù` "carefulness" are retrievable.
+- `tools/boko2harshe.py` consumes the lexicon and transliterates a token, a
+  sentence or a whole corpus. A confidence score accompanies each token:
+  `1.0` for an exact dictionary hit, `0.95` when the writer already supplied
+  tone or length, `0.75` for an ambiguous homograph, `0.35` for a
+  conservative fallback that preserves segments but not tone.
+
+On the 1,568-sentence Suda training corpus the current lexicon tags
+roughly half of all word tokens with a confident Harshe spelling. The
+remainder fall back to a conservative segmentation that is no worse than
+plain Boko and leaves tone/length to be added by hand or a bigger lexicon.
 
 `make all` rebuilds the font, runs the tests, regenerates the figures and the
 keyboard layout.
@@ -229,12 +262,16 @@ docs/play.html, play.js          speech playground front end
 docs/images/                    figures used in this README
 docs/research/                  phonology + orthography research, with sources
 data/kaikki-hausa.jsonl          Hausa lexicon (headwords, IPA, glosses)
+data/overrides-ha.json          curated overrides for high-frequency words
+data/lexicon-ha.json            built lexicon used by boko2harshe
 data/golden-101.json            the verified 101-word list
 tools/design.py                 letter shapes as geometry (design source)
 tools/geometry.py               stroke/shape primitives
 tools/build_font.py             geometry → TrueType font
 tools/translit.py               Boko ↔ Harshe
 tools/ipa2harshe.py             IPA → Harshe + coverage check
+tools/lexicon.py                 Kaikki+overrides lexicon builder
+tools/boko2harshe.py             untoned-Boko → Harshe at corpus scale
 tools/render_text.py            HarfBuzz + PIL renderer
 tools/make_figures.py           regenerate the figures
 tools/make_keyboard.py          emit the keyboard layout JSON
