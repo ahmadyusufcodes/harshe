@@ -46,6 +46,11 @@ with sync_playwright() as p:
     page.fill("#boko", "xyzxyz")
     page.click("#transcribe")
     page.wait_for_selector("#bokoTokens tr.fallback")
+    # A word contributed by the HausaDictionary.com import resolves via it.
+    page.fill("#boko", "akwai")
+    page.click("#transcribe")
+    page.wait_for_selector("text=dict-hausadict")
+    assert "1.00" in page.inner_text("#bokoConfidence")
     page.click("#bokoClear")
     assert page.is_hidden("#bokoResult")
     assert not errors, errors

@@ -56,7 +56,7 @@ footer a{border:none;background:none;padding:0}
 <div class="bar"><label for="boko"><strong>Write in Boko</strong></label>
 <div class="row"><button id="transcribe">Transcribe to Harshe</button><button id="bokoClear">Clear</button></div></div>
 <textarea id="boko" rows="2" spellcheck="false" autocapitalize="off" autocorrect="off" maxlength="2000" placeholder="e.g. Sannu da zuwa Birnin Sokoto." aria-describedby="bokoHelp" lang="ha"></textarea>
-<small id="bokoHelp">Plain Boko is looked up word by word in the Hausa lexicon. Tone and vowel length come from each dictionary entry; unknown words fall back without inventing tone.</small>
+<small id="bokoHelp">Plain Boko is looked up word by word in the Hausa lexicon (Kaikki, curated overrides and HausaDictionary.com). Tone and vowel length come from each dictionary entry; unknown words fall back without inventing tone.</small>
 <div role="status" id="bokoStatus"></div>
 <div id="bokoResult" hidden>
 <div class="bar"><strong>Harshe</strong><small id="bokoConfidence"></small><button id="useBoko">Use in editor ↓</button></div>
@@ -95,7 +95,7 @@ footer a{border:none;background:none;padding:0}
 <p>Use the letter keys or tap a glyph. Hover for shortcuts. Shift+B, D and K give ɓ, ɗ and ƙ. Shift+R gives the trill. Alt+/ is high, Alt+− low, Alt+\ falling. Backspace removes tone first. Paste Harshe or marked Boko, e.g. <b>bàabá</b>. A single vowel is short. For ai and au mark only the a.</p>
 <p>The voice uses predicted pitch for unmarked vowels. Tone and length are experimental. The two r sounds share one voice input, p uses f, and glottal sounds use apostrophes. Listen critically before using the audio for teaching.</p></details>
 </section>
-<footer>Voice: <a href="https://huggingface.co/facebook/mms-tts-hau">Meta MMS Hausa</a> · CC BY-NC 4.0 · Noncommercial use only. Examples adapted from Wiktionary via Kaikki (CC BY-SA 4.0).</footer>
+<footer>Voice: <a href="https://huggingface.co/facebook/mms-tts-hau">Meta MMS Hausa</a> · CC BY-NC 4.0 · Noncommercial use only. Examples adapted from Wiktionary via Kaikki (CC BY-SA 4.0); definitions also from <a href="https://hausadictionary.com/">HausaDictionary.com</a>.</footer>
 </main>
 <script src="/harshe.js"></script>
 <script src="/play.js"></script>

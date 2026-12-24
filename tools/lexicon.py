@@ -1,9 +1,11 @@
 """Canonical Boko -> Harshe lexicon derived from the Kaikki Hausa dictionary.
 
-Builds a word-indexed lexicon from `data/kaikki-hausa.jsonl`. For each entry we
-prefer the phonemic IPA (/slashes/) since it carries tone and length
-unambiguously; we fall back to the Wiktionary tone-marked canonical Boko form
-when IPA is unavailable. The result is cached as `data/lexicon-ha.json`.
+Builds a word-indexed lexicon from `data/kaikki-hausa.jsonl`, the curated
+`data/overrides-ha.json` and marked headwords fetched from HausaDictionary.com
+into `data/hausadictionary-ha.jsonl`. For each Kaikki entry we prefer the
+phonemic IPA (/slashes/) since it carries tone and length unambiguously; we
+fall back to the Wiktionary tone-marked canonical Boko form when IPA is
+unavailable. The result is cached as `data/lexicon-ha.json`.
 
 Typical use:
     from lexicon import Lexicon
@@ -25,12 +27,14 @@ from pathlib import Path
 from typing import Iterable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from hausadict import toned_boko
 from ipa2harshe import ipa_to_harshe
 from translit import to_harshe
 
 ROOT = Path(__file__).resolve().parent.parent
 KAIKKI = ROOT / "data" / "kaikki-hausa.jsonl"
 OVERRIDES = ROOT / "data" / "overrides-ha.json"
+HAUSADICT = ROOT / "data" / "hausadictionary-ha.jsonl"
 CACHE = ROOT / "data" / "lexicon-ha.json"
 
 
@@ -38,6 +42,18 @@ def _strip_marks(word: str) -> str:
     """Case-fold and strip combining tone/length marks, keep base letters."""
     nfd = unicodedata.normalize("NFD", word.lower())
     return "".join(c for c in nfd if unicodedata.combining(c) == 0).strip()
+
+
+def _harshe_key(harshe: str) -> str:
+    """Ignore a leading glottal stop when comparing two spellings."""
+    return harshe[1:] if harshe.startswith("\uea00") else harshe
+
+
+def _with_initial_glottal(toned: str) -> str:
+    """Harshe writes word-initial ʔ before vowels (SPEC §4.2)."""
+    if toned and unicodedata.normalize("NFD", toned[0])[0] in "aeiou":
+        return "'" + toned
+    return toned
 
 
 def _extract_canonical_boko(entry: dict) -> str | None:
@@ -116,7 +132,8 @@ def _load_override_candidates(path: Path) -> list[dict]:
     out: list[dict] = []
     for item in data.get("entries", []) or []:
         marked = item.get("marked") or item.get("boko", "")
-        harshe = to_harshe(marked)
+        toned = toned_boko(marked)
+        harshe = to_harshe(_with_initial_glottal(toned) if toned else marked)
         if not harshe:
             continue
         out.append({
@@ -132,7 +149,90 @@ def _load_override_candidates(path: Path) -> list[dict]:
     return out
 
 
-def build(path: Path = KAIKKI, overrides: Path = OVERRIDES) -> dict:
+def hausadict_candidates(path: Path = HAUSADICT) -> list[dict]:
+    """Turn marked HausaDictionary.com headwords into lexicon candidates.
+
+    Only entries with a tone/length-marked headword can enter the pronunciation
+    lexicon; unmarked dictionary headwords remain in the source JSONL for
+    definitions and future review.
+    """
+    if not path.exists():
+        return []
+    out: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        word = (row.get("word") or "").strip()
+        if not word:
+            continue
+        stem = _strip_marks(word)
+        fallback_gloss = (row.get("gloss") or "").strip()
+
+        def add(marked: str, pos: str, gloss: str) -> None:
+            marked = marked.strip()
+            if not marked:
+                return
+            toned = toned_boko(marked)
+            if not toned:
+                return
+            # Harshe writes a word-initial glottal stop before a vowel (SPEC
+            # §4.2), although standard Boko leaves it unwritten.
+            harshe = to_harshe(_with_initial_glottal(toned))
+            if not harshe:
+                return
+            key = (stem, _harshe_key(harshe))
+            if key in seen:
+                return
+            seen.add(key)
+            out.append({
+                "word": marked,
+                "lemma": word,
+                "stem": stem,
+                "harshe": harshe,
+                "ipa": "",
+                "pos": pos,
+                "gloss": (gloss or fallback_gloss)[:200],
+                "source": "hausadict",
+                "unknown": [],
+                "url": row.get("url", ""),
+            })
+
+        for sense in row.get("senses") or []:
+            definitions = sense.get("definitions") or []
+            gloss = definitions[0] if definitions else fallback_gloss
+            add(sense.get("marked") or "", sense.get("pos") or "", gloss)
+        for marked in row.get("marked") or []:
+            pos = (row.get("pos") or [""])[0]
+            add(marked, pos, fallback_gloss)
+    return out
+
+
+def hausadict_glosses(path: Path = HAUSADICT) -> dict[str, str]:
+    """Collect fallback meanings for words HausaDictionary.com knows untoned."""
+    if not path.exists():
+        return {}
+    glosses: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        word = (row.get("word") or "").strip()
+        gloss = (row.get("gloss") or "").strip()
+        if word and gloss:
+            glosses.setdefault(_strip_marks(word), gloss[:200])
+    return glosses
+
+
+def build(path: Path = KAIKKI, overrides: Path = OVERRIDES,
+          hausadict: Path = HAUSADICT) -> dict:
     """Scan Kaikki JSONL and emit a structured lexicon.
 
     The lexicon is indexed by base (tone-stripped) Boko form so a plain-Boko
@@ -141,7 +241,8 @@ def build(path: Path = KAIKKI, overrides: Path = OVERRIDES) -> dict:
     to pick between them.
 
     Entries from `data/overrides-ha.json` are added first so they come out
-    ahead of any Kaikki fallback for the same stem.
+    ahead of any Kaikki fallback for the same stem.  Marked headwords from
+    `data/hausadictionary-ha.jsonl` add words the Kaikki dump does not cover.
     """
     stems: dict[str, list[dict]] = {}
     skipped = 0
@@ -164,16 +265,31 @@ def build(path: Path = KAIKKI, overrides: Path = OVERRIDES) -> dict:
                 skipped += 1
                 continue
             stems.setdefault(cand["stem"], []).append(cand)
+    from_hausadict = hausadict_candidates(hausadict)
+    hausadict_stems = set()
+    hausadict_added = 0
+    for cand in from_hausadict:
+        known = {_harshe_key(c["harshe"]) for c in stems.get(cand["stem"], [])}
+        if _harshe_key(cand["harshe"]) in known:
+            continue
+        stems.setdefault(cand["stem"], []).append(cand)
+        hausadict_stems.add(cand["stem"])
+        hausadict_added += 1
     lex = {
         "meta": {
             "source": str(path.name),
             "overrides": str(overrides.name),
+            "hausadict": str(hausadict.name),
             "entry_count": sum(len(v) for v in stems.values()),
             "stem_count": len(stems),
             "override_stems": len(override_stems),
+            "hausadict_stems": len(hausadict_stems),
+            "hausadict_entries": hausadict_added,
+            "hausadict_candidates": len(from_hausadict),
             "skipped": skipped,
         },
         "stems": stems,
+        "glosses": hausadict_glosses(hausadict),
     }
     return lex
 
@@ -191,6 +307,14 @@ class Lexicon:
         self.data = data
         self.stems: dict[str, list[dict]] = data.get("stems", {})
         self.meta: dict = data.get("meta", {})
+        self.glosses: dict[str, str] = data.get("glosses", {})
+
+    def meaning(self, boko_word: str) -> str:
+        """Best available gloss, including untoned HausaDictionary entries."""
+        candidate = self.best(boko_word)
+        if candidate and candidate.get("gloss"):
+            return candidate["gloss"]
+        return self.glosses.get(_strip_marks(boko_word), "")
 
     @classmethod
     def load(cls, path: Path = CACHE) -> "Lexicon":
@@ -212,13 +336,15 @@ class Lexicon:
     def best(self, boko_word: str) -> dict | None:
         """Pick the best single candidate.
 
-        Overrides are curated for Standard Kano Hausa and win over Kaikki-sourced
-        entries. Within Kaikki, phonemic IPA beats the canonical Boko form.
+        Overrides are curated for Standard Kano Hausa and win over every
+        imported source.  Within Kaikki, phonemic IPA beats the canonical Boko
+        form; a marked HausaDictionary.com headword fills gaps the Kaikki dump
+        leaves.
         """
         candidates = self.lookup(boko_word)
         if not candidates:
             return None
-        order = {"override": 0, "ipa": 1, "canonical": 2}
+        order = {"override": 0, "ipa": 1, "canonical": 2, "hausadict": 3}
         candidates = sorted(candidates, key=lambda c: order.get(c.get("source"), 9))
         return candidates[0]
 
@@ -229,6 +355,7 @@ class Lexicon:
             dict-override  - from the curated overrides-ha.json file
             dict-ipa       - from Kaikki, Harshe derived from phonemic IPA
             dict-canonical - from Kaikki, Harshe derived from tone-marked Boko
+            dict-hausadict - from HausaDictionary.com, marked headword
             none           - not in lexicon
         """
         c = self.best(boko_word)
@@ -251,13 +378,17 @@ def _cli(argv: list[str]) -> int:
         save(lex)
         print(f"wrote {CACHE} with {lex['meta']['entry_count']} entries "
               f"across {lex['meta']['stem_count']} base forms "
-              f"({lex['meta']['skipped']} entries skipped)")
+              f"({lex['meta']['skipped']} skipped; "
+              f"{lex['meta'].get('hausadict_stems', 0)} stems from HausaDictionary)")
         return 0
     if len(argv) >= 2 and argv[1] == "--stats":
         lex = Lexicon.load_or_build()
         print("entries:", lex.meta.get("entry_count"))
         print("base forms:", lex.meta.get("stem_count"))
         print("homograph base forms:", sum(1 for _ in lex.homographs()))
+        if "hausadict_stems" in lex.meta:
+            print("HausaDictionary entries:", lex.meta.get("hausadict_entries"),
+                  "across", lex.meta.get("hausadict_stems"), "base forms")
         return 0
     if len(argv) >= 2 and argv[1] == "--lookup" and len(argv) > 2:
         lex = Lexicon.load_or_build()

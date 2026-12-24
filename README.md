@@ -35,9 +35,10 @@ when recording. The [playground](http://127.0.0.1:8766/) shares its archive.
 
 **Prompt sources:** 7 starter readings, 62 sound drills, 160 practice
 combinations, 13 sentence drafts, 200 curated corpus sentences retranscribed
-from Standard Kano Hausa text via `tools/boko2harshe.py`, and 2,271 dictionary
+from Standard Kano Hausa text via `tools/boko2harshe.py`, 2,271 dictionary
 prompts from 2,193 records (2,224 IPA variants plus 47 records without
-phonemic IPA). The dictionary now preserves tone-marked long vowels. `fʲ`,
+phonemic IPA), and 21 tone-marked headwords from HausaDictionary.com that the
+Kaikki dump lacks. The dictionary now preserves tone-marked long vowels. `fʲ`,
 `bʷ`, `t͡ʃʷ` are approximated by `fy`, `bw`, `cw`. Check dialect and meaning
 before approval. Skip unnatural syllables. Sentences and entries without IPA
 need manual tone and length annotation. Record isolated consonants as
@@ -141,6 +142,11 @@ python3 -m venv .venv
 .venv/bin/python tools/lexicon.py --build
 .venv/bin/python tools/lexicon.py --lookup ruwa ina sannu
 
+# enrich the lexicon from HausaDictionary.com (polite crawl, resumable)
+.venv/bin/python tools/hausadict.py --fetch
+.venv/bin/python tools/hausadict.py --stats
+.venv/bin/python tools/hausadict.py --lookup amfani ruwa sannu
+
 # curate a sentence corpus for the Lab from any Hausa text source
 .venv/bin/python tools/make_sentences.py --from metadata.csv --limit 200
 ```
@@ -149,20 +155,42 @@ python3 -m venv .venv
 
 Standard Boko spellings like `sannu`, `daga` and `ruwa` are ambiguous: tone
 and vowel length are not written, so one spelling can correspond to several
-words. For TTS training this ambiguity degrades pronunciation. The pair of
-tools below retranscribes a Boko corpus into Harshe so each word carries its
+words. For TTS training this ambiguity degrades pronunciation. The tools
+below retranscribe a Boko corpus into Harshe so each word carries its
 pronunciation unambiguously.
 
 - `tools/lexicon.py` builds a canonical Boko → Harshe lexicon from the
-  Kaikki dump plus a hand-curated overrides file (`data/overrides-ha.json`)
-  for high-frequency function words Kaikki does not cover. The build output
-  (`data/lexicon-ha.json`) holds every candidate per base form, so
-  homographs like `sànnú` "hello" vs `sánnù` "carefulness" are retrievable.
+  Kaikki dump, a hand-curated overrides file (`data/overrides-ha.json`)
+  for high-frequency function words Kaikki does not cover, and marked
+  headwords from [HausaDictionary.com](https://hausadictionary.com/). The
+  build output (`data/lexicon-ha.json`) holds every candidate per base
+  form, so homographs like `sànnú` "hello" vs `sánnù` "carefulness" are
+  retrievable.
+- `tools/hausadict.py` fetches the Hausa lemma pages from
+  HausaDictionary.com into `data/hausadictionary-ha.jsonl` — English and
+  Hausa definitions, examples, categories and, where the page provides one,
+  a tone/length-marked Boko headword such as `àbinci`, `àmfā̀nī`,
+  `lī̀mâm`, `dāgā` or `kamfàs`. The site's notation (grave = low,
+  circumflex = falling, macron = long, unmarked = high) is converted into
+  fully toned Boko, and `lexicon.py` merges new pronunciations that Kaikki
+  and the overrides do not already have (provenance `dict-hausadict`).
+  Unmarked headwords stay in the JSONL for definitions and future review.
+  The fetch honours `robots.txt` (one request per second), sends the
+  site's `botcheck=1` consent cookie, uses `?action=raw`, caches raw
+  wikitext in `.hausadict-cache/` (ignored) and resumes where it stopped.
+  The checked-in snapshot has 1,204 lemmas (475 with marked headwords);
+  rerun `--fetch` to continue towards the full ~6,400-page
+  `Category:Hausa_lemmas` list, or `--reparse` to rebuild from the cache
+  offline after editing the parser. `tools/lexicon.py` also copies each
+  entry's gloss into the lexicon's fallback `glosses` map, so unknown or
+  unmarked words still show a meaning in the Boko panel.
 - `tools/boko2harshe.py` consumes the lexicon and transliterates a token, a
   sentence or a whole corpus. A confidence score accompanies each token:
   `1.0` for an exact dictionary hit, `0.95` when the writer already supplied
   tone or length, `0.75` for an ambiguous homograph, `0.35` for a
-  conservative fallback that preserves segments but not tone.
+  conservative fallback that preserves segments but not tone. Fallback
+  tokens still show the HausaDictionary meaning when the word has no
+  tone-marked entry, without raising the pronunciation confidence.
 
 On the 1,568-sentence Suda training corpus the current lexicon tags
 roughly half of all word tokens with a confident Harshe spelling. The
@@ -263,8 +291,9 @@ evaluation.
 
 ## Verification
 
-`.venv/bin/python -m pytest tests -q` → **30 passed, 1 skipped** (the voice
-test needs the `.voice` environment; the JS test needs node). The suite checks:
+`.venv/bin/python -m pytest tests -q` → **72 passed, 3 skipped** (the voice
+tests need the `.voice` environment; the JS test needs node; the FLEURS
+coverage floor needs the optional Suda corpus). The suite checks:
 
 - encoding injectivity (letters ↔ code points),
 - IPA coverage over every phonemic transcription in the Wiktionary data,
@@ -272,7 +301,8 @@ test needs the `.voice` environment; the JS test needs node). The suite checks:
 - no two distinct words collapse to one spelling,
 - 17 minimal-pair contrasts,
 - the font contains every letter, every glyph is non-empty, GPOS is present,
-- the JavaScript transliterator agrees with the Python one.
+- the JavaScript transliterator agrees with the Python one,
+- HausaDictionary.com wikitext parsing, tone-mark notation and lexicon merge.
 
 `tools/check_confusability.py` additionally measures pairwise Hausdorff
 distance between letter outlines (also mirrored and rotated) to prove no two
@@ -289,6 +319,7 @@ docs/images/                    figures used in this README
 docs/research/                  phonology + orthography research, with sources
 data/kaikki-hausa.jsonl          Hausa lexicon (headwords, IPA, glosses)
 data/overrides-ha.json          curated overrides for high-frequency words
+data/hausadictionary-ha.jsonl   Hausa lemma entries from HausaDictionary.com
 data/lexicon-ha.json            built lexicon used by boko2harshe
 data/sentences-ha.jsonl          curated corpus for Harshe Lab prompts
 data/golden-101.json            the verified 101-word list
@@ -297,7 +328,8 @@ tools/geometry.py               stroke/shape primitives
 tools/build_font.py             geometry → TrueType font
 tools/translit.py               Boko ↔ Harshe
 tools/ipa2harshe.py             IPA → Harshe + coverage check
-tools/lexicon.py                 Kaikki+overrides lexicon builder
+tools/hausadict.py              HausaDictionary.com fetch/parse + tone marks
+tools/lexicon.py                 Kaikki+overrides+HausaDictionary lexicon builder
 tools/boko2harshe.py             untoned-Boko → Harshe at corpus scale
 tools/make_sentences.py          curate a sentence corpus for the Lab
 tools/coverage.py                phoneme/tone/dialect coverage for the dashboard
@@ -332,6 +364,11 @@ dist/Harshe-Regular.ttf         the font
   [Kaikki](https://kaikki.org/dictionary/Hausa/), **CC BY-SA 4.0**.
   `data/kaikki-hausa.jsonl` and derived figures are redistributed under the
   same license.
+- **HausaDictionary.com** ([hausadictionary.com](https://hausadictionary.com/)):
+  definitions, examples and tone-marked headwords fetched by
+  `tools/hausadict.py` into `data/hausadictionary-ha.jsonl`. Each row keeps
+  its `url` back to the source page. Content remains the property of the
+  site's authors; check the site's terms before redistributing the dataset.
 - **Speech model** (not bundled): Meta MMS Hausa, **CC BY-NC 4.0**.
 
 Phonology follows Schuh & Yalwa 1993, Newman 2000, Newman & Newman 2001 and

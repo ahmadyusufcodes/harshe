@@ -9,7 +9,8 @@ to how each word should be pronounced.
 
 Strategy, per token:
 
-    1. Look it up in the Kaikki-derived lexicon (`tools/lexicon.py`).
+    1. Look it up in the lexicon (`tools/lexicon.py`), built from Kaikki
+       IPA, curated overrides and marked HausaDictionary.com headwords.
        Exact dictionary matches are high confidence.
     2. If a word is present only in a tone-marked Boko form in the source
        text (`à`, `â`, `ā`, `aa`...), the existing translit.to_harshe
@@ -57,7 +58,7 @@ class TokenResult:
     source: str          # the original Boko token
     harshe: str          # the Harshe (PUA) rendering
     confidence: float    # 0.0 .. 1.0
-    tag: str             # "dict-ipa" | "dict-canonical" | "user-marked" | "fallback" | "passthrough"
+    tag: str             # "dict-ipa" | "dict-canonical" | "dict-hausadict" | "user-marked" | "fallback" | "passthrough"
     gloss: str = ""      # gloss for the chosen sense, when known
     alternates: list[dict] | None = None  # other lexicon candidates, if any
 
@@ -118,7 +119,8 @@ def transliterate_token(token: str, lex: Lexicon) -> TokenResult:
                             alternates=alternates or None)
 
     return TokenResult(source=token, harshe=_fallback_harshe(token),
-                        confidence=0.35, tag="fallback")
+                        confidence=0.35, tag="fallback",
+                        gloss=lex.meaning(token) if hasattr(lex, "meaning") else "")
 
 
 def transliterate_text(text: str, lex: Lexicon) -> tuple[str, list[TokenResult]]:

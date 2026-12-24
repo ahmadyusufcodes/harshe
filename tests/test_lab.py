@@ -52,3 +52,13 @@ def test_lab(tmp_path):
     lab.action(dict(review,approved=None))
     lab.action(dict(op="delete",id=key,take=take))
     assert not lab.state()["takes"]
+
+
+def test_catalogue_includes_hausadict_prompts(tmp_path):
+    lab = Lab(tmp_path)
+    prompts = [p for p in lab.prompts.values() if p["kind"] == "HausaDict"]
+    if not prompts:
+        pytest.skip("no HausaDictionary import present")
+    for prompt in prompts[:100]:
+        validate(prompt["text"])
+        assert prompt["label"]

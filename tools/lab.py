@@ -4,6 +4,7 @@ import io
 import json
 import re
 import sqlite3
+import unicodedata
 import wave
 import zipfile
 from pathlib import Path
@@ -13,6 +14,7 @@ import parselmouth as pm
 
 from coverage import coverage as _compute_coverage
 from ipa2harshe import ipa_to_harshe
+from lexicon import hausadict_candidates, _strip_marks
 from translit import CONSONANTS, CP_CONS, SHORT_VOWELS, to_harshe, from_harshe
 from voice import ROOT, decode
 
@@ -57,13 +59,26 @@ def catalogue():
             row = json.loads(line)
             gloss = f"Corpus · confidence {row.get('confidence', 0):.2f}"
             add("Corpus", row["harshe"], row["boko"], gloss, source=row.get("source"))
+    kaikki_toned = set()
     for index,line in enumerate((ROOT/"data/kaikki-hausa.jsonl").read_text().splitlines()):
         row = json.loads(line)
         gloss = next((g for sense in row["senses"] for g in sense.get("glosses", [])), "")
         variants = [s["ipa"] for s in row.get("sounds", []) if s.get("ipa","").startswith("/")]
+        canonical = next((f.get("form", "") for f in row.get("forms", [])
+                          if "canonical" in (f.get("tags") or [])), "")
+        if variants or any(ch in unicodedata.normalize("NFD", canonical)
+                           for ch in "\u0300\u0301\u0302\u0303\u0304\u02d0"):
+            kaikki_toned.add(_strip_marks(row["word"]))
         for variant,ipa in enumerate(variants or [""]):
             text = ipa_to_harshe(ipa)[0] if ipa else to_harshe(row["word"])
             add("Dictionary", text, row["word"], gloss, ipa, [index,variant])
+    # Tone-marked headwords from HausaDictionary.com that the Kaikki dump
+    # does not already give with tone/length.
+    for index, cand in enumerate(hausadict_candidates()):
+        if cand["stem"] in kaikki_toned:
+            continue
+        add("HausaDict", cand["harshe"], cand["lemma"], cand["gloss"][:140],
+            "", ["hausadict", index])
     return prompts
 
 
@@ -271,5 +286,6 @@ class Lab:
                 archive.writestr(split+".jsonl", "\n".join(rows))
             archive.writestr("README.txt", "Human takes only. Obtain speaker permission before sharing. "
                 "Dictionary metadata adapted from English Wiktionary contributors via "
-                "https://kaikki.org/dictionary/Hausa/ (https://creativecommons.org/licenses/by-sa/4.0/). "
+                "https://kaikki.org/dictionary/Hausa/ (https://creativecommons.org/licenses/by-sa/4.0/), "
+                "with marked headwords from https://hausadictionary.com/. "
                 "Source IPA is the original draft; harshe is the reviewed label.")
