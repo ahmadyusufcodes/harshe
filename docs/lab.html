@@ -45,6 +45,12 @@ input[type=checkbox]{min-height:auto;width:18px;height:18px;accent-color:#145849
 #keys button{padding:4px;font-size:13px}
 #keys span{display:block;font:26px Harshe}
 meter{width:110px}
+.covTable{width:100%;border-collapse:collapse;margin-top:8px}
+.covTable th,.covTable td{text-align:left;padding:6px 10px;border-bottom:1px solid #e4e9dd}
+.covTable th{font:14px Georgia;color:#506762}
+.covTable .fill{display:inline-block;height:9px;border-radius:5px;background:#145849;vertical-align:middle;margin-right:6px;min-width:1px}
+.covTable tr.under td{background:#faeee1}
+.covTable tr.done td{background:#e8f0e2}
 [hidden]{display:none!important}
 @media(max-width:800px){
 main{padding:12px}.layout{display:block}aside{grid-template-columns:1fr 1fr;margin-bottom:12px;padding:12px}
@@ -54,7 +60,7 @@ main{padding:12px}.layout{display:block}aside{grid-template-columns:1fr 1fr;marg
 </style>
 <main>
 <header><h1><span aria-hidden="true">&#xea0a;</span>Harshe Lab</h1>
-<nav><a href="/">Playground</a><button id="quiz">Listening test</button><a href="/dataset.zip" download>Export approved ↓</a></nav></header>
+<nav><a href="/">Playground</a><button id="quiz">Listening test</button><button id="coverageBtn">Coverage</button><a href="/dataset.zip" download>Export approved ↓</a></nav></header>
 <div id="stats"></div>
 <div role="status" id="message"></div>
 <div id="guide">Start with <b>sànnú</b>. Listen, then record it in your own voice. Compare the two, check the spelling, and approve your best take. Only approved takes enter the export.</div>
@@ -107,6 +113,21 @@ main{padding:12px}.layout{display:block}aside{grid-template-columns:1fr 1fr;marg
 </section>
 </article>
 </div>
+<section id="coverage" hidden>
+<div class="bar"><h2>Dataset coverage</h2><button id="coverageBack">Return to studio</button></div>
+<p>Recording progress against the catalogue. Prioritise under-covered segments and tones in your next session.</p>
+<div id="covTotals" class="row"></div>
+<h3 style="margin-top:14px;font:20px Georgia">By dialect</h3>
+<table id="covDialects" class="covTable"></table>
+<h3 style="margin-top:14px;font:20px Georgia">By speaker</h3>
+<table id="covSpeakers" class="covTable"></table>
+<h3 style="margin-top:14px;font:20px Georgia">Tone coverage</h3>
+<table id="covTones" class="covTable"></table>
+<h3 style="margin-top:14px;font:20px Georgia">Segment coverage</h3>
+<p class="muted">Each row is a Harshe segment. The target is how many times the catalogue uses it; approved is how many approved takes contain it. Red rows are under-covered.</p>
+<label>Show <select id="covView"><option value="under">Under-covered</option><option value="all">All segments</option><option value="over">Best covered</option></select></label>
+<table id="covSegments" class="covTable"></table>
+</section>
 <section id="test" hidden>
 <div class="bar"><h2>What did you hear?</h2><button id="back">Return to studio</button></div>
 <p>Use marked Boko or paste Harshe. Scoring compares the complete spelling, including tone and length.</p>

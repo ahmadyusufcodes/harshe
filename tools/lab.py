@@ -11,9 +11,12 @@ from pathlib import Path
 import numpy as np
 import parselmouth as pm
 
+from coverage import coverage as _compute_coverage
 from ipa2harshe import ipa_to_harshe
 from translit import CONSONANTS, CP_CONS, SHORT_VOWELS, to_harshe, from_harshe
 from voice import ROOT, decode
+
+SENTENCES_FILE = ROOT / "data" / "sentences-ha.jsonl"
 
 
 def catalogue():
@@ -44,6 +47,16 @@ def catalogue():
         "Ya zuba ruwa a cikin ƙoƙo.", "Tsuntsun ya sha ruwan, ya tashi.",
     ]:
         add("Sentences", to_harshe(sentence), sentence, "Draft · supply tone and length")
+    if SENTENCES_FILE.exists():
+        # Curated corpus produced by tools/make_sentences.py.  Each row is a
+        # full sentence already retranscribed through boko2harshe, with a
+        # confidence score the reviewer can see in the label line.
+        for line in SENTENCES_FILE.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            gloss = f"Corpus · confidence {row.get('confidence', 0):.2f}"
+            add("Corpus", row["harshe"], row["boko"], gloss, source=row.get("source"))
     for index,line in enumerate((ROOT/"data/kaikki-hausa.jsonl").read_text().splitlines()):
         row = json.loads(line)
         gloss = next((g for sense in row["senses"] for g in sense.get("glosses", [])), "")
@@ -156,6 +169,10 @@ class Lab:
             "SELECT id,prompt,speaker,dialect,stats,created FROM takes ORDER BY id DESC")]
         total, correct = self.db.execute("SELECT count(*),sum(expected=answer) FROM attempts").fetchone()
         return dict(reviews=reviews,takes=takes,attempts=total,correct=correct or 0)
+
+    def coverage(self):
+        """Phoneme, tone, dialect, and speaker coverage for the dashboard."""
+        return _compute_coverage(self.prompts, self.state())
 
     def recorded(self, text, speaker, dialect):
         """Prefer a complete approved utterance, else join exact word recordings."""

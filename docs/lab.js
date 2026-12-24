@@ -346,6 +346,114 @@ async function init(){
     $("result").textContent=(answer===expected?"Correct! ":"Compare: ")+latin(expected)+" · Your answer: "+latin(answer);
     stats();
   });
+  $("coverageBtn").onclick=guard(openCoverage);
+  $("coverageBack").onclick=()=>{
+    $("coverage").hidden=true;$("guide").hidden=$("studio").hidden=false;msg("");
+  };
+  $("covView").onchange=renderSegments;
+}
+
+let coverageData=null;
+async function openCoverage(){
+  await save();
+  coverageData=await (await request("/coverage")).json();
+  $("guide").hidden=$("studio").hidden=$("test").hidden=true;
+  $("coverage").hidden=false;
+  renderCoverage();
+}
+function _bar(ratio){
+  const px=Math.round(Math.max(1,Math.min(1,ratio))*120);
+  const span=document.createElement("span");
+  span.className="fill";span.style.width=px+"px";
+  if(ratio<0.25)span.style.background="#b7452a";
+  else if(ratio<0.6)span.style.background="#d3832d";
+  return span;
+}
+function _segmentLabel(label){
+  // "C:ɓ" -> "ɓ", "V:aː" -> "aː". Keep the prefix for a tooltip.
+  const [kind,name]=label.split(":",2);
+  return {name,kind};
+}
+function _row(cells,opts={}){
+  const tr=document.createElement("tr");
+  if(opts.className)tr.className=opts.className;
+  for(const cell of cells){
+    const td=document.createElement(opts.header?"th":"td");
+    if(typeof cell==="string"||typeof cell==="number")td.textContent=cell;
+    else if(cell instanceof Node)td.append(cell);
+    else if(Array.isArray(cell))td.append(...cell);
+    tr.append(td);
+  }
+  return tr;
+}
+function renderCoverage(){
+  const c=coverageData;
+  const t=c.totals;
+  const frag=document.createElement("div");
+  for(const [k,v] of Object.entries({
+    "Prompts in catalogue":t.prompts,
+    "Takes recorded":t.takes,
+    "Approved":t.approved,
+    "Minutes recorded":(t.seconds/60).toFixed(1),
+  })){
+    const div=document.createElement("div"),n=document.createElement("strong");
+    n.textContent=v;div.append(n," ",k);div.style="padding-right:22px";
+    frag.append(div);
+  }
+  $("covTotals").replaceChildren(frag);
+
+  const dialects=$("covDialects");
+  dialects.replaceChildren(_row(["Dialect","Takes","Approved","Minutes"],{header:true}));
+  for(const d of c.dialects){
+    dialects.append(_row([d.name,d.takes,d.approved,(d.seconds/60).toFixed(1)]));
+  }
+  if(!c.dialects.length){
+    dialects.append(_row(["No recordings yet.","","",""]));
+  }
+
+  const speakers=$("covSpeakers");
+  speakers.replaceChildren(_row(["Speaker","Takes","Approved","Minutes"],{header:true}));
+  for(const s of c.speakers){
+    speakers.append(_row([s.name,s.takes,s.approved,(s.seconds/60).toFixed(1)]));
+  }
+  if(!c.speakers.length){
+    speakers.append(_row(["No recordings yet.","","",""]));
+  }
+
+  const tones=$("covTones");
+  tones.replaceChildren(_row(["Tone","Target in catalogue","Approved","% covered"],{header:true}));
+  for(const row of c.tones){
+    const pct=row.target?row.approved/row.target:0;
+    tones.append(_row([
+      {H:"High (́)",L:"Low (̀)",F:"Fall (̂)"}[row.label]||row.label,
+      row.target,row.approved,
+      [_bar(pct),` ${(pct*100).toFixed(1)}%`]
+    ],{className:pct<0.25?"under":pct>0.75?"done":""}));
+  }
+
+  renderSegments();
+}
+function renderSegments(){
+  const c=coverageData;
+  const seg=$("covSegments");
+  const view=$("covView").value;
+  const rows=c.segments.map(r=>({
+    ...r,
+    ratio:r.target?r.approved/r.target:0,
+    ...(_segmentLabel(r.label)),
+  }));
+  let picked;
+  if(view==="under")picked=rows.slice().sort((a,b)=>a.ratio-b.ratio||b.target-a.target).slice(0,25);
+  else if(view==="over")picked=rows.slice().sort((a,b)=>b.ratio-a.ratio).slice(0,25);
+  else picked=rows;
+  seg.replaceChildren(_row(["Segment","Kind","Target","Approved","% covered"],{header:true}));
+  for(const r of picked){
+    const cls=r.ratio<0.25?"under":r.ratio>0.75?"done":"";
+    seg.append(_row([
+      r.name,r.kind==="C"?"Consonant":"Vowel",r.target,r.approved,
+      [_bar(r.ratio),` ${(r.ratio*100).toFixed(1)}%`]
+    ],{className:cls}));
+  }
 }
 window.onbeforeunload=e=>{if(capture||dirty){e.preventDefault();e.returnValue="";}};
 guard(init)();

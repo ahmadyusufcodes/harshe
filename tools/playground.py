@@ -63,6 +63,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(list(lab.prompts.values()))
         if self.path == "/state":
             return self.send_json(lab.state())
+        if self.path == "/coverage":
+            return self.send_json(lab.coverage())
         if self.path.startswith("/spectrum/"):
             row = lab.db.execute("SELECT audio FROM takes WHERE id=?", (self.path[10:],)).fetchone()
             return self.reply(200,spectrum(row[0]),"application/octet-stream") if row else self.send_error(404)

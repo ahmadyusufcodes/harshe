@@ -34,13 +34,19 @@ when recording. The [playground](http://127.0.0.1:8766/) shares its archive.
    agreement on the attempted prompts, not a general accuracy estimate.
 
 **Prompt sources:** 7 starter readings, 62 sound drills, 160 practice
-combinations, 13 sentence drafts and 2,271 dictionary prompts from 2,193
-records (2,224 IPA variants plus 47 records without phonemic IPA). The
-dictionary now preserves tone-marked long vowels. `fʲ`, `bʷ`, `t͡ʃʷ` are
-approximated by `fy`, `bw`, `cw`. Check dialect and meaning before approval.
-Skip unnatural syllables. Sentences and entries without IPA need manual
-tone and length annotation. Record isolated consonants as reference material;
-filter these out of sentence training by `source.kind`.
+combinations, 13 sentence drafts, 200 curated corpus sentences retranscribed
+from Standard Kano Hausa text via `tools/boko2harshe.py`, and 2,271 dictionary
+prompts from 2,193 records (2,224 IPA variants plus 47 records without
+phonemic IPA). The dictionary now preserves tone-marked long vowels. `fʲ`,
+`bʷ`, `t͡ʃʷ` are approximated by `fy`, `bw`, `cw`. Check dialect and meaning
+before approval. Skip unnatural syllables. Sentences and entries without IPA
+need manual tone and length annotation. Record isolated consonants as
+reference material; filter these out of sentence training by `source.kind`.
+
+The **Coverage** tab in the top navigation shows, per dialect and speaker,
+how many minutes have been recorded and how often each Harshe segment and
+tone appears in approved takes against its frequency in the catalogue.
+Prioritise the red rows in your next session.
 
 **Storage:** `.harshe-lab/lab.sqlite3` contains private, unencrypted audio,
 notes, transcriptions and listening results. Back up the whole folder with
@@ -134,6 +140,9 @@ python3 -m venv .venv
 # rebuild the Kaikki+overrides lexicon used by boko2harshe
 .venv/bin/python tools/lexicon.py --build
 .venv/bin/python tools/lexicon.py --lookup ruwa ina sannu
+
+# curate a sentence corpus for the Lab from any Hausa text source
+.venv/bin/python tools/make_sentences.py --from metadata.csv --limit 200
 ```
 
 ## Boko to Harshe at corpus scale
@@ -264,6 +273,7 @@ docs/research/                  phonology + orthography research, with sources
 data/kaikki-hausa.jsonl          Hausa lexicon (headwords, IPA, glosses)
 data/overrides-ha.json          curated overrides for high-frequency words
 data/lexicon-ha.json            built lexicon used by boko2harshe
+data/sentences-ha.jsonl          curated corpus for Harshe Lab prompts
 data/golden-101.json            the verified 101-word list
 tools/design.py                 letter shapes as geometry (design source)
 tools/geometry.py               stroke/shape primitives
@@ -272,6 +282,8 @@ tools/translit.py               Boko ↔ Harshe
 tools/ipa2harshe.py             IPA → Harshe + coverage check
 tools/lexicon.py                 Kaikki+overrides lexicon builder
 tools/boko2harshe.py             untoned-Boko → Harshe at corpus scale
+tools/make_sentences.py          curate a sentence corpus for the Lab
+tools/coverage.py                phoneme/tone/dialect coverage for the dashboard
 tools/render_text.py            HarfBuzz + PIL renderer
 tools/make_figures.py           regenerate the figures
 tools/make_keyboard.py          emit the keyboard layout JSON
