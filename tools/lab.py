@@ -13,6 +13,7 @@ import numpy as np
 import parselmouth as pm
 
 from coverage import coverage as _compute_coverage
+from hausadict import load as load_hausadict
 from ipa2harshe import ipa_to_harshe
 from lexicon import hausadict_candidates, _strip_marks
 from translit import CONSONANTS, CP_CONS, SHORT_VOWELS, to_harshe, from_harshe
@@ -59,9 +60,11 @@ def catalogue():
             row = json.loads(line)
             gloss = f"Corpus · confidence {row.get('confidence', 0):.2f}"
             add("Corpus", row["harshe"], row["boko"], gloss, source=row.get("source"))
+    kaikki_stems = set()
     kaikki_toned = set()
     for index,line in enumerate((ROOT/"data/kaikki-hausa.jsonl").read_text().splitlines()):
         row = json.loads(line)
+        kaikki_stems.add(_strip_marks(row["word"]))
         gloss = next((g for sense in row["senses"] for g in sense.get("glosses", [])), "")
         variants = [s["ipa"] for s in row.get("sounds", []) if s.get("ipa","").startswith("/")]
         canonical = next((f.get("form", "") for f in row.get("forms", [])
@@ -72,13 +75,48 @@ def catalogue():
         for variant,ipa in enumerate(variants or [""]):
             text = ipa_to_harshe(ipa)[0] if ipa else to_harshe(row["word"])
             add("Dictionary", text, row["word"], gloss, ipa, [index,variant])
-    # Tone-marked headwords from HausaDictionary.com that the Kaikki dump
-    # does not already give with tone/length.
-    for index, cand in enumerate(hausadict_candidates()):
-        if cand["stem"] in kaikki_toned:
+    # HausaDictionary.com words the Kaikki dump does not cover: marked
+    # headwords become fully toned prompts, unmarked ones become editable
+    # drafts (like the 47 Kaikki records without phonemic IPA).
+    override_stems = {
+        _strip_marks(entry.get("boko", entry.get("marked", "")))
+        for entry in json.loads((ROOT/"data/overrides-ha.json").read_text())
+        .get("entries", [])
+    }
+    hd_by_stem = {}
+    for cand in hausadict_candidates():
+        hd_by_stem.setdefault(cand["stem"], []).append(cand)
+    seen_prompts = set()
+    for index, row in enumerate(load_hausadict().values()):
+        stem = _strip_marks(row.get("word", ""))
+        if not stem or stem in override_stems:
             continue
-        add("HausaDict", cand["harshe"], cand["lemma"], cand["gloss"][:140],
-            "", ["hausadict", index])
+        marked = hd_by_stem.get(stem, [])
+        if stem in kaikki_toned:
+            continue
+        if not marked and stem in kaikki_stems:
+            continue
+        if marked:
+            for ci, cand in enumerate(marked):
+                key = (stem, cand["harshe"])
+                if key in seen_prompts:
+                    continue
+                seen_prompts.add(key)
+                add("HausaDict", cand["harshe"], row["word"],
+                    cand["gloss"][:140], "", ["hausadict", index, ci])
+            continue
+        gloss = (row.get("gloss") or "").strip()
+        if not gloss:
+            continue
+        key = (stem, "")
+        if key in seen_prompts:
+            continue
+        seen_prompts.add(key)
+        text = to_harshe(row["word"])
+        if text:
+            add("HausaDict", text, row["word"],
+                gloss[:110] + " · source has no tone marks", "",
+                ["hausadict", index])
     return prompts
 
 

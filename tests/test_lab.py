@@ -59,6 +59,10 @@ def test_catalogue_includes_hausadict_prompts(tmp_path):
     prompts = [p for p in lab.prompts.values() if p["kind"] == "HausaDict"]
     if not prompts:
         pytest.skip("no HausaDictionary import present")
-    for prompt in prompts[:100]:
-        validate(prompt["text"])
+    assert any("source has no tone marks" in p["gloss"] for p in prompts)
+    assert any("source has no tone marks" not in p["gloss"] for p in prompts)
+    for prompt in prompts:
         assert prompt["label"]
+        if "source has no tone marks" in prompt["gloss"]:
+            continue  # editable draft, like Kaikki records without IPA
+        validate(prompt["text"])

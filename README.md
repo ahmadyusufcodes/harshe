@@ -37,12 +37,14 @@ when recording. The [playground](http://127.0.0.1:8766/) shares its archive.
 combinations, 13 sentence drafts, 200 curated corpus sentences retranscribed
 from Standard Kano Hausa text via `tools/boko2harshe.py`, 2,271 dictionary
 prompts from 2,193 records (2,224 IPA variants plus 47 records without
-phonemic IPA), and 21 tone-marked headwords from HausaDictionary.com that the
-Kaikki dump lacks. The dictionary now preserves tone-marked long vowels. `fʲ`,
-`bʷ`, `t͡ʃʷ` are approximated by `fy`, `bw`, `cw`. Check dialect and meaning
-before approval. Skip unnatural syllables. Sentences and entries without IPA
-need manual tone and length annotation. Record isolated consonants as
-reference material; filter these out of sentence training by `source.kind`.
+phonemic IPA), and 769 HausaDictionary.com prompts for words the Kaikki dump
+lacks (38 fully toned marked headwords and 731 editable drafts carrying the
+dictionary meaning until tone is supplied). The dictionary now preserves
+tone-marked long vowels. `fʲ`, `bʷ`, `t͡ʃʷ` are approximated by `fy`, `bw`,
+`cw`. Check dialect and meaning before approval. Skip unnatural syllables.
+Sentences and entries without IPA need manual tone and length annotation.
+Record isolated consonants as reference material; filter these out of
+sentence training by `source.kind`.
 
 The **Coverage** tab in the top navigation shows, per dialect and speaker,
 how many minutes have been recorded and how often each Harshe segment and
@@ -178,8 +180,9 @@ pronunciation unambiguously.
   The fetch honours `robots.txt` (one request per second), sends the
   site's `botcheck=1` consent cookie, uses `?action=raw`, caches raw
   wikitext in `.hausadict-cache/` (ignored) and resumes where it stopped.
-  The checked-in snapshot has 1,204 lemmas (475 with marked headwords);
-  rerun `--fetch` to continue towards the full ~6,400-page
+  The checked-in snapshot has 1,485 lemmas (475 with marked headwords and
+  369 further marked forms found in pronunciation notes, plurals and
+  examples); rerun `--fetch` to continue towards the full ~6,400-page
   `Category:Hausa_lemmas` list, or `--reparse` to rebuild from the cache
   offline after editing the parser. `tools/lexicon.py` also copies each
   entry's gloss into the lexicon's fallback `glosses` map, so unknown or
@@ -291,7 +294,7 @@ evaluation.
 
 ## Verification
 
-`.venv/bin/python -m pytest tests -q` → **72 passed, 3 skipped** (the voice
+`.venv/bin/python -m pytest tests -q` → **75 passed, 3 skipped** (the voice
 tests need the `.voice` environment; the JS test needs node; the FLEURS
 coverage floor needs the optional Suda corpus). The suite checks:
 

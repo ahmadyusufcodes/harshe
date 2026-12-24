@@ -173,7 +173,8 @@ def hausadict_candidates(path: Path = HAUSADICT) -> list[dict]:
         stem = _strip_marks(word)
         fallback_gloss = (row.get("gloss") or "").strip()
 
-        def add(marked: str, pos: str, gloss: str) -> None:
+        def add(marked: str, pos: str, gloss: str, target_stem: str | None = None,
+                is_form: bool = False) -> None:
             marked = marked.strip()
             if not marked:
                 return
@@ -185,14 +186,15 @@ def hausadict_candidates(path: Path = HAUSADICT) -> list[dict]:
             harshe = to_harshe(_with_initial_glottal(toned))
             if not harshe:
                 return
-            key = (stem, _harshe_key(harshe))
+            target = target_stem or stem
+            key = (target, _harshe_key(harshe))
             if key in seen:
                 return
             seen.add(key)
             out.append({
                 "word": marked,
                 "lemma": word,
-                "stem": stem,
+                "stem": target,
                 "harshe": harshe,
                 "ipa": "",
                 "pos": pos,
@@ -200,6 +202,7 @@ def hausadict_candidates(path: Path = HAUSADICT) -> list[dict]:
                 "source": "hausadict",
                 "unknown": [],
                 "url": row.get("url", ""),
+                "form": is_form,
             })
 
         for sense in row.get("senses") or []:
@@ -209,6 +212,14 @@ def hausadict_candidates(path: Path = HAUSADICT) -> list[dict]:
         for marked in row.get("marked") or []:
             pos = (row.get("pos") or [""])[0]
             add(marked, pos, fallback_gloss)
+        for form in row.get("forms") or []:
+            form_stem = _strip_marks(form)
+            if form_stem != stem:
+                gloss = f"form of {word} — {fallback_gloss}" if fallback_gloss \
+                    else f"form of {word}"
+                add(form, "", gloss, form_stem, is_form=True)
+            else:
+                add(form, "", fallback_gloss, form_stem, is_form=True)
     return out
 
 
@@ -266,15 +277,24 @@ def build(path: Path = KAIKKI, overrides: Path = OVERRIDES,
                 continue
             stems.setdefault(cand["stem"], []).append(cand)
     from_hausadict = hausadict_candidates(hausadict)
+    base_stems = set(stems)
     hausadict_stems = set()
     hausadict_added = 0
+    added_headword_stems = set()
     for cand in from_hausadict:
+        if cand.get("form") and (cand["stem"] in base_stems
+                                 or cand["stem"] in added_headword_stems):
+            # Prose-mined forms are lowest priority: never make an existing
+            # word ambiguous just because a marked token appeared elsewhere.
+            continue
         known = {_harshe_key(c["harshe"]) for c in stems.get(cand["stem"], [])}
         if _harshe_key(cand["harshe"]) in known:
             continue
         stems.setdefault(cand["stem"], []).append(cand)
         hausadict_stems.add(cand["stem"])
         hausadict_added += 1
+        if not cand.get("form"):
+            added_headword_stems.add(cand["stem"])
     lex = {
         "meta": {
             "source": str(path.name),

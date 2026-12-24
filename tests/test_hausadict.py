@@ -150,6 +150,26 @@ def test_parse_headword_needs_matching_stem_and_diacritics():
     assert hausadict.parse_wikitext("abinci", raw_plain)["marked"] == []
 
 
+def test_extract_toned_forms_from_examples():
+    text = ("àbù (pl. àbūbuwā̀) <html><audio src=\"x\"></audio></html> "
+            "Kuma bãbu wani abu; Mũ sun ga amãna; Mariya")
+    assert hausadict.extract_toned_forms(text) == ["àbù", "àbūbuwā̀"]
+
+
+def test_parse_records_prose_forms_and_skips_pronunciation_as_gloss():
+    raw = ("===Pronunciation===\nàbù (pl.[[abubuwa|àbūbuwā̀]])\n"
+           "src=\"https://audio.example/file.mp3\" type=\"audio/mpeg\">\n"
+           "== Noun ==\n{{suna|abu|ababe|abubuwa}}\n"
+           "àbù <abbr title=\"masculine gender\">''m''</abbr>\n"
+           "# [[something]], [[thing]]\n[[Category:Hausa lemmas]]\n")
+    entry = hausadict.parse_wikitext("abu", raw)
+    assert entry["marked"] == ["àbù"]
+    assert "àbūbuwā̀" in entry["forms"]
+    assert entry["gloss"] == "something, thing"
+    assert all("src=" not in d for sense in entry["senses"]
+               for d in sense["definitions"])
+
+
 # ---------------------------------------------------------------- tone conversion
 @pytest.mark.parametrize("marked, toned", [
     ("àbinci", "àbíncí"),
@@ -265,6 +285,35 @@ def test_reparse_reads_cached_wikitext_offline(tmp_path):
     assert rows[0]["marked"] == ["àbinci"]
 
 
+def test_prose_form_candidates_skip_existing_stems(tmp_path):
+    data = tmp_path / "hausadictionary-ha.jsonl"
+    rows = [{"word": "abu", "url": "https://hausadictionary.com/abu",
+             "gloss": "thing", "marked": [], "forms": ["àbūbuwā̀"],
+             "senses": [{"pos": "noun", "marked": "",
+                         "definitions": ["thing"]}],
+             "categories": ["Hausa lemmas"]}]
+    data.write_text(json.dumps(rows[0], ensure_ascii=False) + "\n", encoding="utf-8")
+    cands = lexicon.hausadict_candidates(data)
+    assert len(cands) == 1
+    assert cands[0]["stem"] == "abubuwa" and cands[0]["form"] is True
+    empty = tmp_path / "empty.jsonl"
+    empty.write_text("", encoding="utf-8")
+    overrides = tmp_path / "overrides.json"
+    overrides.write_text('{"entries": []}', encoding="utf-8")
+    lex = lexicon.build(empty, overrides, data)
+    assert "abubuwa" in lex["stems"]
+    # If the stem already has a higher-priority Kaikki entry, the prose form
+    # does not create an ambiguity.
+    kaikki = tmp_path / "kaikki.jsonl"
+    kaikki.write_text(json.dumps({
+        "word": "abubuwa",
+        "senses": [{"glosses": ["things"]}],
+        "sounds": [{"ipa": "/ʔà.bú.bú.wáː/"}],
+    }) + "\n", encoding="utf-8")
+    lex2 = lexicon.build(kaikki, overrides, data)
+    assert [c["source"] for c in lex2["stems"]["abubuwa"]] == ["ipa"]
+
+
 HAUSADICT_DATA = ROOT / "data" / "hausadictionary-ha.jsonl"
 
 
@@ -274,10 +323,14 @@ def test_committed_hausadict_shape():
     assert len(entries) >= 500
     marked = [entry for entry in entries.values() if entry["marked"]]
     assert len(marked) >= 100
+    assert sum(len(entry.get("forms", [])) for entry in entries.values()) >= 100
     for entry in list(entries.values())[:250]:
         assert entry["url"].startswith("https://hausadictionary.com/")
         assert isinstance(entry["senses"], list)
         assert isinstance(entry["categories"], list)
     for entry in marked[:250]:
         for form in entry["marked"]:
+            assert hausadict.toned_boko(form) is not None, (entry["word"], form)
+    for entry in list(entries.values())[:250]:
+        for form in entry.get("forms", []):
             assert hausadict.toned_boko(form) is not None, (entry["word"], form)

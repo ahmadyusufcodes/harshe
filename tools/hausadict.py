@@ -67,7 +67,8 @@ SKIP_SUB = {
     "etymology", "sources", "pronunciation sources", "see also",
     "synonyms", "antonyms", "related terms", "descendants", "anagrams",
     "translations", "usage notes", "notes", "kalmomin dake kamar wannan",
-    "references", "further reading",
+    "references", "further reading", "alternative forms", "alternative form",
+    "variants",
 }
 TONE_MARKS = {"\u0300": "L", "\u0301": "H", "\u0302": "F", "\u0303": "F"}
 LENGTH_MARKS = {"\u0304", "\u02d0"}
@@ -147,6 +148,51 @@ def _norm_title(text: str) -> str:
 def _has_diacritics(text: str) -> bool:
     nfd = unicodedata.normalize("NFD", text)
     return any(mark in nfd for mark in list(TONE_MARKS) + list(LENGTH_MARKS))
+
+
+FORM_TOKEN_RE = re.compile(r"[^\s.,;:!?()\[\]{}\"<>|=]+", re.UNICODE)
+VALID_FORM_CHARS = set("aeiouɓɗƙƴɽbcdfghjklmnpqrstwxyz'’ʼ-")
+
+
+def extract_toned_forms(text: str) -> list[str]:
+    """Find tone/length-marked Hausa words anywhere in a page's prose.
+
+    The site's examples and pronunciation notes often spell inflected and
+    plural forms with the same grave/acute/circumflex/macron notation as
+    headwords (e.g. ``àbūbuwā̀``, ``muhūrin``, ``gwamnōnī``).  Forms using
+    other diacritics (Quran tilde notation, foreign names, ``r̃``) are left
+    alone.
+    """
+    out: list[str] = []
+    seen: set[str] = set()
+    for raw_token in FORM_TOKEN_RE.findall(text):
+        token = raw_token.strip("'’ʼ-–—")
+        if not token:
+            continue
+        nfc = unicodedata.normalize("NFC", token)
+        nfd = unicodedata.normalize("NFD", nfc)
+        if not any(mark in nfd for mark in ("\u0300", "\u0301", "\u0302", "\u0304")):
+            continue
+        if "\u0303" in nfd:
+            continue
+        ok = True
+        for char in nfd:
+            if unicodedata.combining(char):
+                if char not in ("\u0300", "\u0301", "\u0302", "\u0304"):
+                    ok = False
+                    break
+            elif char.lower() not in VALID_FORM_CHARS:
+                ok = False
+                break
+        if not ok or not any(c in "aeiou" for c in nfd.lower()
+                             if not unicodedata.combining(c)):
+            continue
+        if toned_boko(nfc) is None:
+            continue
+        if nfc not in seen:
+            seen.add(nfc)
+            out.append(nfc)
+    return out
 
 
 # --------------------------------------------------------------------- fetching
@@ -277,7 +323,7 @@ def parse_wikitext(title: str, raw: str) -> dict | None:
     state = {
         "top": "", "sub": "", "pos": "", "marked": "", "marked_seen": False,
         "definitions": [], "plain": [], "examples": [], "skip": False,
-        "sense_open": False,
+        "sense_open": False, "plain_ok": True,
     }
 
     def flush():
@@ -296,7 +342,7 @@ def parse_wikitext(title: str, raw: str) -> dict | None:
         elif state["marked"] and state["marked"] not in marked_forms:
             marked_forms.append(state["marked"])
         state.update(marked="", marked_seen=False, definitions=[], plain=[],
-                     examples=[], sense_open=False)
+                     examples=[], sense_open=False, plain_ok=True)
 
     for raw_line in raw.splitlines():
         line = raw_line.rstrip()
@@ -324,6 +370,8 @@ def parse_wikitext(title: str, raw: str) -> dict | None:
                     or lower.startswith("google translation")
                     or lower in SKIP_SUB)
             state["pos"] = "" if state["skip"] else (_heading_pos(text) or "")
+            state["plain_ok"] = (not state["skip"]
+                                 and lower not in ("pronunciation", "etymology"))
             continue
         if state["skip"]:
             continue
@@ -356,12 +404,19 @@ def parse_wikitext(title: str, raw: str) -> dict | None:
                 state["marked_seen"] = True
                 continue
         # Some imported pages only carry a bare translation line (no "#").
-        if line.lstrip().startswith("{{"):
+        if not state["plain_ok"]:
+            continue
+        if line.lstrip().startswith(("{{", "{|")):
             continue
         text = _split_definition(wiki_to_text(line))
-        if text and not text.lower().startswith(("see also", "synonyms:", "antonyms:")):
-            if text not in state["plain"]:
-                state["plain"].append(text)
+        if not text or text.lower().startswith(("see also", "synonyms:", "antonyms:")):
+            continue
+        if re.match(r'(?i)^(?:src|href|type|style|class|width|height|controls|preload|resource|data-)=', text):
+            continue
+        if "://" in text:
+            continue
+        if text not in state["plain"]:
+            state["plain"].append(text)
 
     flush()
 
@@ -383,10 +438,13 @@ def parse_wikitext(title: str, raw: str) -> dict | None:
         for definition in sense["definitions"]:
             if definition not in glosses:
                 glosses.append(definition)
+    forms = [form for form in extract_toned_forms(wiki_to_text(raw))
+             if form not in marked_forms][:40]
     entry = {
         "word": clean(title),
         "url": page_url(title),
         "marked": marked_forms,
+        "forms": forms,
         "pos": pos_list,
         "gloss": glosses[0] if glosses else "",
         "glosses": glosses[:8],
