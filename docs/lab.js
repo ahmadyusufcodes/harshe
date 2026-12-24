@@ -29,6 +29,14 @@ function latin(text){
 function spelling(){
   return toHarshe($("spelling").value.trim());
 }
+async function bokoOrHarshe(s){
+  // Harshe pasted directly needs no lookup; plain/marked Boko goes through the
+  // lexicon so untoned words get tone and length instead of a bare fallback.
+  if(/[\uea00-\uea1f\uea40-\uea49]/.test(s))return toHarshe(s);
+  const r=await request("/boko2harshe",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({text:s})});
+  return (await r.json()).harshe;
+}
 function preview(){
   const s=spelling();
   $("script").textContent=s;
@@ -310,7 +318,7 @@ async function init(){
   $("new").onclick=guard(async()=>{
     const s=prompt("Enter a word or sentence in Boko or Harshe");
     if(!s)return;
-    const p=await action({op:"custom",text:toHarshe(s)});
+    const p=await action({op:"custom",text:await bokoOrHarshe(s)});
     if(!prompts.some(q=>q.id===p.id))prompts.unshift(p);
     $("search").value="";$("filter").selectedIndex=0;$("group").value="Custom";
     await openPrompt(prompts.find(q=>q.id===p.id));
@@ -338,7 +346,9 @@ async function init(){
     $("check").disabled=false;
   });
   $("check").onclick=guard(async()=>{
-    const answer=toHarshe($("answer").value.trim());
+    const typed=$("answer").value.trim();
+    if(!typed)return;
+    const answer=await bokoOrHarshe(typed);
     if(!answer)return;
     $("check").disabled=true;
     const {expected}=await action({op:"listen",id:question.id,answer});

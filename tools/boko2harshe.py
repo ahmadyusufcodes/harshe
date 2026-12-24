@@ -139,6 +139,38 @@ def sentence_confidence(results: Iterable[TokenResult]) -> float:
     return round(sum(words) / len(words), 3) if words else 0.0
 
 
+def token_payload(result: TokenResult) -> dict:
+    """JSON-friendly view of one token for the web UI."""
+    return {
+        "source": result.source,
+        "harshe": result.harshe,
+        "latin": from_harshe(result.harshe),
+        "confidence": result.confidence,
+        "tag": result.tag,
+        "gloss": result.gloss,
+        "alternates": [
+            {
+                "harshe": alt["harshe"],
+                "latin": from_harshe(alt["harshe"]),
+                "gloss": alt.get("gloss", ""),
+            }
+            for alt in (result.alternates or [])
+        ],
+    }
+
+
+def transliterate_report(text: str, lex: Lexicon) -> dict:
+    """Transliterate text and return the Harshe string plus per-token details."""
+    harshe, results = transliterate_text(text, lex)
+    return {
+        "boko": text,
+        "harshe": harshe,
+        "confidence": sentence_confidence(results),
+        "report": _render_report(results),
+        "tokens": [token_payload(r) for r in results],
+    }
+
+
 def _iter_lines(path: Path, column: str | None) -> Iterable[tuple[str, str]]:
     """Yield (id, text) pairs from several text layouts.
 

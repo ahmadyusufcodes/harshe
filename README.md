@@ -169,6 +169,11 @@ roughly half of all word tokens with a confident Harshe spelling. The
 remainder fall back to a conservative segmentation that is no worse than
 plain Boko and leaves tone/length to be added by hand or a bigger lexicon.
 
+In the browser, `tools/playground.py` exposes the same lookup as a
+**Write in Boko** panel (see *Speech playground* below). The Lab's
+**+ My prompt** button and its listening-test answer box also accept plain
+Boko and resolve it through the lexicon before saving or scoring.
+
 `make all` rebuilds the font, runs the tests, regenerates the figures and the
 keyboard layout.
 
@@ -237,6 +242,18 @@ python3.12 -m venv .voice
 curl -fL https://huggingface.co/facebook/mms-tts-hau/resolve/f0eb02aa37f7259f35349da63cafe0556cf93e3d/model.safetensors -o dist/model.safetensors
 .voice/bin/python tools/playground.py      # then open http://127.0.0.1:8765
 ```
+
+The playground also has a **Write in Boko** panel above the Harshe editor.
+Type or paste plain Boko and press **Transcribe to Harshe** (or ⌘/Ctrl +
+Enter): the server looks each word up in the Kaikki+overrides lexicon
+(`/boko2harshe`, backed by `tools/boko2harshe.py`) and shows the Harshe
+result with average confidence. The word-by-word table lists each token's
+confidence, source (`dict-ipa`, `dict-override`, `user-marked` or
+`fallback`) and meaning. Homographs such as `sannu` list their alternatives
+as buttons; click one to swap the chosen sense. Fallback words are
+highlighted and get segments only, without invented tone. **Use in editor ↓**
+copies the result into the Harshe editor so it can be played, saved or sent
+to the Lab.
 
 ![Speech playground](docs/images/playground.png)
 

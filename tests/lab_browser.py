@@ -47,6 +47,18 @@ with isolated(), sync_playwright() as pw:
     page.wait_for_selector("#revoke")
     assert page.input_value("#rating")=="Wrong"
     assert page.is_checked("#issues input")
+    page.click("#coverageBtn")
+    page.wait_for_selector("#coverage:not([hidden])")
+    assert "Prompts in catalogue" in page.inner_text("#covTotals")
+    assert page.locator("#covDialects tr").count() == 2
+    assert page.locator("#covTones tr").count() >= 2
+    assert page.locator("#covSegments tr").count() > 1
+    page.click("#coverageBack")
+    page.wait_for_selector("#studio:not([hidden])")
+    page.once("dialog", lambda d: d.accept("Sannu da zuwa Birnin Sokoto."))
+    page.click("#new")
+    page.wait_for_selector("#badge:has-text('Custom')")
+    assert page.input_value("#spelling") == "sànnú dà zúwàa bír̃nín sòkòtóo."
     page.click("#quiz")
     page.select_option("#source","Approved recordings")
     page.click("#question")

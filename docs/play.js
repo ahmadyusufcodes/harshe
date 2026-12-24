@@ -119,6 +119,83 @@ text.oninput=()=>{
   update();
 };
 $("clear").onclick=()=>{text.value="";insert("");};
+
+// Boko -> Harshe with the server-side lexicon (tools/boko2harshe.py).
+let bokoData=null;
+function _cell(value){
+  const td=document.createElement("td");
+  td.textContent=value;
+  return td;
+}
+function _recombine(){
+  return bokoData.tokens.map(t=>t.harshe).join("");
+}
+function renderBoko(){
+  $("bokoHarshe").textContent=_recombine();
+  const words=bokoData.tokens.filter(t=>t.tag!=="passthrough").length;
+  $("bokoConfidence").textContent=`Average confidence ${bokoData.confidence.toFixed(2)} · ${words} word${words===1?"":"s"}`;
+  const body=$("bokoTokens");
+  body.replaceChildren();
+  bokoData.tokens.forEach((t,index)=>{
+    if(t.tag==="passthrough")return;
+    const tr=document.createElement("tr");
+    tr.className=t.tag==="fallback"?"fallback":t.alternates.length?"ambiguous":"";
+    const harshe=document.createElement("td");
+    const glyph=document.createElement("span");
+    glyph.className="glyph";glyph.lang="ha";glyph.textContent=t.harshe;
+    harshe.append(glyph," ",t.latin);
+    const meaning=document.createElement("td");
+    meaning.textContent=t.gloss||"—";
+    for(const alt of t.alternates){
+      const b=document.createElement("button");
+      b.type="button";b.className="alt";
+      b.textContent=`Use ${alt.latin}${alt.gloss?" ("+alt.gloss+")":""}`;
+      b.onclick=()=>{
+        const previous={harshe:t.harshe,latin:t.latin,gloss:t.gloss};
+        const others=t.alternates.filter(a=>a.harshe!==alt.harshe);
+        bokoData.tokens[index]={...t,harshe:alt.harshe,latin:alt.latin,gloss:alt.gloss,
+          alternates:[previous,...others]};
+        renderBoko();
+      };
+      meaning.append(document.createElement("br"),b);
+    }
+    tr.append(_cell(t.source),harshe,_cell(t.confidence.toFixed(2)),_cell(t.tag),meaning);
+    body.append(tr);
+  });
+  $("bokoResult").hidden=false;
+}
+async function transcribeBoko(){
+  const input=$("boko").value.trim();
+  if(!input){
+    $("bokoStatus").textContent="Type some Boko first.";
+    $("bokoResult").hidden=true;bokoData=null;
+    return;
+  }
+  $("bokoStatus").textContent="Transcribing…";
+  try{
+    const response=await fetch("/boko2harshe",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify({text:input})});
+    if(!response.ok)throw Error(await response.text());
+    bokoData=await response.json();
+    $("bokoStatus").textContent="";
+    renderBoko();
+  }catch(e){$("bokoStatus").textContent=e.message;}
+}
+$("transcribe").onclick=transcribeBoko;
+$("bokoClear").onclick=()=>{
+  $("boko").value="";$("bokoStatus").textContent="";
+  bokoData=null;$("bokoResult").hidden=true;$("boko").focus();
+};
+$("useBoko").onclick=()=>{
+  if(!bokoData)return;
+  text.value=_recombine();
+  update();
+  $("bokoStatus").textContent="Copied to the Harshe editor.";
+  text.focus();text.scrollIntoView({block:"center"});
+};
+$("boko").onkeydown=e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();transcribeBoko();}
+};
 $("copy").onclick=async()=>{
   try{await navigator.clipboard.writeText(text.value);$("status").textContent="Copied Harshe text.";}
   catch{text.select();$("status").textContent="Use Copy to copy the selected text.";}

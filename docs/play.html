@@ -21,6 +21,20 @@ button:hover,a:hover{background:#eef4ed;border-color:#50776b}
 textarea{display:block;width:100%;resize:vertical;border:0;font:46px/1.55 Harshe,system-ui;color:#163f39;padding:10px 0}
 #reading{font:24px Georgia;overflow-wrap:anywhere;min-height:32px}
 #status{margin:8px 0 16px}
+#boko{font:20px/1.5 system-ui,sans-serif}
+#bokoHarshe{font:42px/1.55 Harshe,system-ui;color:#163f39;overflow-wrap:anywhere;min-height:40px;padding:8px 0}
+#bokoStatus{margin:8px 0}
+.tokScroll{overflow-x:auto;max-width:100%}
+.tokTable{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.tokTable th,.tokTable td{text-align:left;padding:6px 8px;border-bottom:1px solid #e4e9dd;vertical-align:top}
+.tokTable td:first-child,.tokTable th:first-child{min-width:64px;overflow-wrap:anywhere}
+.tokTable th{font:14px Georgia;color:#495f60}
+@media(max-width:720px){.tokTable{font-size:13px}.tokTable th,.tokTable td{padding:5px 6px}}
+.tokTable tr.fallback td{background:#faeee1}
+.tokTable tr.ambiguous td{background:#fdf7e8}
+.tokTable .glyph{font:26px Harshe,system-ui}
+.alt{margin:4px 4px 0 0;padding:2px 8px;min-height:0;font-size:13px}
+.tokTable button.alt{min-height:32px}
 #play{background:#164d42;color:white;border:0;font-weight:600;min-width:120px}
 #play:hover{background:#206453}
 audio{flex:1;min-width:180px;height:44px}
@@ -38,6 +52,22 @@ footer a{border:none;background:none;padding:0}
 <main>
 <header><h1><span aria-hidden="true">&#xea0a;</span>Harshe</h1><a href="/lab">Recording lab →</a></header>
 <div class="row" id="examples"><strong>Try</strong></div>
+<section id="bokoSection">
+<div class="bar"><label for="boko"><strong>Write in Boko</strong></label>
+<div class="row"><button id="transcribe">Transcribe to Harshe</button><button id="bokoClear">Clear</button></div></div>
+<textarea id="boko" rows="2" spellcheck="false" autocapitalize="off" autocorrect="off" maxlength="2000" placeholder="e.g. Sannu da zuwa Birnin Sokoto." aria-describedby="bokoHelp" lang="ha"></textarea>
+<small id="bokoHelp">Plain Boko is looked up word by word in the Hausa lexicon. Tone and vowel length come from each dictionary entry; unknown words fall back without inventing tone.</small>
+<div role="status" id="bokoStatus"></div>
+<div id="bokoResult" hidden>
+<div class="bar"><strong>Harshe</strong><small id="bokoConfidence"></small><button id="useBoko">Use in editor ↓</button></div>
+<div id="bokoHarshe" lang="ha"></div>
+<div class="tokScroll"><table class="tokTable">
+<caption style="text-align:left;padding:6px 0;color:#495f60">Word by word: click an alternative to swap a homograph.</caption>
+<thead><tr><th>Boko</th><th>Harshe</th><th>Confidence</th><th>Source</th><th>Meaning and alternatives</th></tr></thead>
+<tbody id="bokoTokens"></tbody>
+</table></div>
+</div>
+</section>
 <section>
 <div class="bar"><label for="text"><strong>Write in Harshe</strong></label>
 <div class="row"><button id="clear">Clear</button><button id="copy">Copy text</button></div></div>

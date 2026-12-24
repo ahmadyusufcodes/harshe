@@ -10,8 +10,20 @@ import wave
 from urllib.parse import urlsplit, parse_qs
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+from boko2harshe import transliterate_report
+from lexicon import Lexicon
 from voice import ROOT, Voice
 from lab import Lab, spectrum
+
+_lexicon = None
+
+
+def get_lexicon():
+    """Load the Kaikki+overrides lexicon once, on first use."""
+    global _lexicon
+    if _lexicon is None:
+        _lexicon = Lexicon.load_or_build()
+    return _lexicon
 
 FILES = {
     "/lab": ("docs/lab.html", "text/html"),
@@ -103,6 +115,16 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(size))
             if self.path == "/action":
                 return self.send_json(lab.action(body))
+            if self.path == "/boko2harshe":
+                text = body.get("text")
+                if not isinstance(text, str):
+                    raise ValueError("Expected Boko text.")
+                text = text.strip()
+                if not text:
+                    raise ValueError("Enter some Boko text.")
+                if len(text) > 2000:
+                    raise ValueError("Use up to 2000 characters.")
+                return self.send_json(transliterate_report(text, get_lexicon()))
             if self.path == "/recorded":
                 return self.reply(200,lab.recorded(body["text"],body["speaker"],body["dialect"]),"audio/wav")
             if self.path != "/speak":

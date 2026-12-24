@@ -28,5 +28,25 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('audio').currentTime>0")
     page.click("#play")
     assert page.evaluate("document.querySelector('audio').paused")
+
+    # Plain Boko is retranscribed through the lexicon (/boko2harshe).
+    page.fill("#boko", "Sannu da zuwa Birnin Sokoto.")
+    page.click("#transcribe")
+    page.wait_for_selector("#bokoResult:not([hidden])")
+    page.set_viewport_size({"width": 375, "height": 900})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.set_viewport_size({"width": 1280, "height": 900})
+    assert "0.95" in page.inner_text("#bokoConfidence")
+    assert page.locator("#bokoTokens tr").count() == 5
+    assert "sànnú" in page.inner_text("#bokoTokens tr:first-child")
+    page.click("#bokoTokens tr:first-child button.alt")
+    assert "sánnù" in page.inner_text("#bokoTokens tr:first-child")
+    page.click("#useBoko")
+    assert page.inner_text("#reading") == "sánnù dà zúwàa bír̃nín sòkòtóo."
+    page.fill("#boko", "xyzxyz")
+    page.click("#transcribe")
+    page.wait_for_selector("#bokoTokens tr.fallback")
+    page.click("#bokoClear")
+    assert page.is_hidden("#bokoResult")
     assert not errors, errors
     browser.close()

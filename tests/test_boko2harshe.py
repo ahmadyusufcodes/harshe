@@ -118,6 +118,32 @@ def test_passthrough_tokens_unchanged(lex):
     assert any("1234" in r.source for r in passed)
 
 
+# ---------------------------------------------------------------- UI report
+def test_report_has_tokens_alternates_and_latin(lex):
+    report = boko2harshe.transliterate_report("Sannu da zuwa.", lex)
+    assert report["boko"] == "Sannu da zuwa."
+    assert report["harshe"] == "".join(t["harshe"] for t in report["tokens"])
+    assert report["confidence"] == 0.917
+    words = [t for t in report["tokens"] if t["tag"] != "passthrough"]
+    assert [t["source"] for t in words] == ["Sannu", "da", "zuwa"]
+    sannu = words[0]
+    assert sannu["latin"] == "sànnú"
+    assert sannu["confidence"] == 0.75
+    assert sannu["gloss"] == "hello"
+    assert any(a["latin"] == "sánnù" and a["gloss"] for a in sannu["alternates"])
+    assert words[1]["tag"] == "dict-override"
+    assert words[1]["confidence"] == 1.0
+
+
+def test_report_marks_fallback_tokens(lex):
+    report = boko2harshe.transliterate_report("xyzxyz", lex)
+    token = next(t for t in report["tokens"] if t["tag"] == "fallback")
+    assert token["confidence"] == 0.35
+    assert token["alternates"] == []
+    assert token["harshe"] == report["harshe"]
+    assert token["latin"] == "xyzxyz"
+
+
 # ---------------------------------------------------------------- corpus pipeline
 def test_fleurs_coverage_above_baseline(lex):
     """Stats-mode coverage of the Suda training corpus must stay above 40%."""
